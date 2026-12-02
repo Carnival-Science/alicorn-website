@@ -1,0 +1,87 @@
+---
+title: Layout by constraints
+description: Choose an Alicorn layout model from the space and behavior your interface needs.
+---
+
+Alicorn layout is a negotiation: children need space, parents allocate what they can, and the runtime resolves geometry. Start with Row and Column, then choose the layout tool that matches the constraint.
+
+The [full layout guide in the Alicorn repository](https://github.com/Carnival-Science/Alicorn/blob/master/docs/layout.md) contains the detailed Odin snippets and runtime contracts.
+
+## Choose by the problem
+
+| I want to… | Reach for… |
+| --- | --- |
+| Arrange controls horizontally or vertically | Row and Column |
+| Fill the available remainder | Weighted grow |
+| Keep content usable in a narrow window | Compression and minimum sizes |
+| Size a panel around its contents | Fit-content Row or Column |
+| Align labels across independent rows | Shared-track Grid |
+| Let someone resize a sidebar | Split |
+| Change composition inside a narrow pane | Adaptive region |
+| Place annotations at data coordinates | Positioned children |
+| Cap a short list's viewport | Fit-content Scroll Region with a maximum height |
+| Show thousands of fixed-height records | Virtual list |
+
+## See how grow divides space
+
+Use the slider to change the available Row width. This is a small explanatory model of the allocation rule: padding, gaps, and the fixed child are accounted for first; the remaining space is shared in a 1:2 ratio.
+
+<LayoutGrowthDemo />
+
+At 590 logical units, the Row has 458 units left after its 16 units of padding, two 8-unit gaps, and the fixed 100-unit child. Grow weights describe a ratio of surplus space, not percentages of the whole parent.
+
+## Compress only what can give
+
+A grower starts at its minimum and receives surplus. A compressible child starts at its measured ideal and gives up space only when its parent is short. A hard minimum is never violated; when all minimums cannot fit, the layout reports overflow.
+
+![One child compresses toward its minimum while rigid siblings keep their measured widths.](/assets/layout/compress-allocation.svg)
+
+Set a positive compress weight on the child that may shrink, and give it a useful minimum. Siblings remain rigid unless they opt into growth or compression.
+
+## Fit content, then stretch peers
+
+Fit-content sizing measures realized flow children under the current constraints. In a fit-content Row, an unspecified-height child stretches to the Row's resolved height when alignment is Stretch. A child with an explicit fit-content height stays at its natural height.
+
+![A fit-content Row follows its tallest child; unspecified-height children stretch while explicit fit-content children stay natural.](/assets/layout/fit-content-row.svg)
+
+Fit-content width and height are bounded policies for Row and Column Containers. Positioned children and unrealized virtual rows do not contribute. Content-sized outer Grids and general cyclic constraint solving are not supported.
+
+## Align fields with Grid
+
+Separate Rows measure each label independently. A shared Grid track lets all values begin at the same column without application code measuring label strings.
+
+![Shared Grid tracks align labels and values across rows.](/assets/layout/shared-grid-tracks.svg)
+
+Declare tracks explicitly and assign every direct child to a cell. Tracks can be fixed, auto, fractional, or bounded flexible. The Grid measures in a fixed number of stages; it does not repeatedly solve cyclic constraints.
+
+## Split and adapt to local space
+
+A Split provides two panes around a draggable divider. Its preferred position is retained across descriptions and resize, while pane minimums constrain the resolved position.
+
+An adaptive region selects between a preferred presentation and a compact fallback from its actual assigned inner width. It responds to the space its parent gave it, not the outer window size.
+
+![An adaptive region chooses from the inner width assigned by its parent.](/assets/layout/adaptive-width.svg)
+
+Both adaptive alternatives are described and retained; only the selected one participates in layout, paint, hit testing, focus, and semantic bounds. Keep alternatives modest.
+
+## Position data-driven content
+
+Waveform labels, ruler marks, playheads, and plot annotations often need positions in an application-defined coordinate system. Positioned children use logical coordinates relative to their owner's content box. They stay out of normal flow and do not increase their owner's fit-content size.
+
+The [Control Gallery layout surfaces](https://github.com/Carnival-Science/Alicorn/blob/master/examples/08_control_gallery/layout_surfaces.odin) show a retained Split, shared Grid, and positioned labels against custom geometry.
+
+## Choose between a capped list and virtualization
+
+A content-sized Scroll Region can measure a modest list and cap its viewport with a maximum height; the remaining content scrolls. When the collection contains thousands of fixed-height records, use a virtual list so only visible rows are described. Each virtual row must occupy exactly the declared row height and keep a stable identity.
+
+## When the result surprises you
+
+| What happened | Why | What to check |
+| --- | --- | --- |
+| Text extends past a Row | Children are rigid unless they opt into compression or growth. | Choose a compressible child and set its minimum. |
+| Two half-width children overflow | Percent widths are preferred extents; sibling gaps are still added. | Account for gaps or divide surplus with grow. |
+| A responsive region does not switch | Its threshold uses assigned inner width. | Check padding and the region's resolved width. |
+| A positioned label does not make its panel taller | Positioned children are outside normal flow. | Give the owner a definite size or add a flow child. |
+| A Grid will not size itself around all its children | Content-sized outer Grids are not supported. | Give the Grid explicit or parent-assigned bounds. |
+
+The website diagrams and slider are explanatory geometry, not screenshots or output from Alicorn's renderer. For actual behavior, run the [Control Gallery](https://github.com/Carnival-Science/Alicorn/tree/master/examples/08_control_gallery) and inspect its [layout source](https://github.com/Carnival-Science/Alicorn/blob/master/examples/08_control_gallery/layout_surfaces.odin).

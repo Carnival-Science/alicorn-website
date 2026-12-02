@@ -52,6 +52,7 @@ export default defineConfig({
             { slug: 'docs/concepts/retained-runtime' },
             { slug: 'docs/concepts/invalidation' },
             { slug: 'docs/guides/themes-and-components' },
+            { slug: 'docs/guides/layout' },
             { slug: 'docs/guides/component-authoring' },
             { slug: 'docs/guides/accessibility' },
           ],

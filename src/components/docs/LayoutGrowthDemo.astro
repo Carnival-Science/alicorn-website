@@ -1,0 +1,164 @@
+---
+---
+<section class="grow-demo" data-grow-demo aria-labelledby="grow-demo-title">
+  <h3 id="grow-demo-title">Interactive grow allocation</h3>
+  <label for="grow-demo-width">
+    Available Row width
+    <span class="readout" data-width>590 logical units</span>
+  </label>
+  <input id="grow-demo-width" type="range" min="320" max="760" step="10" value="590" aria-describedby="grow-demo-help" />
+  <p id="grow-demo-help">Drag the slider. The colored regions divide only the space left after padding, gaps, and the fixed child.</p>
+  <div class="scroller">
+    <div class="row" data-row style="--row-width: 590px" aria-label="Fixed 100-unit child followed by grow weights 1 and 2">
+      <div class="part fixed"><span>Fixed</span><strong>100</strong></div>
+      <div class="part grow-one"><span>Grow 1</span><strong data-grow-one>153</strong></div>
+      <div class="part grow-two"><span>Grow 2</span><strong data-grow-two>305</strong></div>
+    </div>
+  </div>
+  <div class="totals" aria-label="Space calculation">
+    <span>Surplus <strong data-surplus>458</strong></span>
+    <span>Grow 1 <strong data-grow-one-label>153</strong></span>
+    <span>Grow 2 <strong data-grow-two-label>305</strong></span>
+  </div>
+</section>
+
+<script>
+  for (const demo of document.querySelectorAll("[data-grow-demo]")) {
+    const slider = demo.querySelector('input[type="range"]');
+    const row = demo.querySelector("[data-row]");
+    const widthReadout = demo.querySelector("[data-width]");
+    const surplusReadout = demo.querySelector("[data-surplus]");
+    const growOne = demo.querySelector("[data-grow-one]");
+    const growTwo = demo.querySelector("[data-grow-two]");
+    const growOneLabel = demo.querySelector("[data-grow-one-label]");
+    const growTwoLabel = demo.querySelector("[data-grow-two-label]");
+    if (!slider || !row || !widthReadout || !surplusReadout || !growOne || !growTwo || !growOneLabel || !growTwoLabel) continue;
+
+    const update = () => {
+      const width = Number(slider.value);
+      const surplus = Math.max(width - 132, 0);
+      const one = Math.round(surplus / 3);
+      const two = surplus - one;
+      row.style.setProperty("--row-width", width + "px");
+      widthReadout.textContent = width + " logical units";
+      surplusReadout.textContent = String(surplus);
+      growOne.textContent = String(one);
+      growTwo.textContent = String(two);
+      growOneLabel.textContent = String(one);
+      growTwoLabel.textContent = String(two);
+      slider.setAttribute("aria-valuetext", width + " logical units");
+    };
+
+    slider.addEventListener("input", update);
+    update();
+  }
+</script>
+
+<style>
+  .grow-demo {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 1rem;
+    background: var(--sl-color-bg-nav);
+  }
+
+  .grow-demo h3 {
+    margin-top: 0;
+  }
+
+  .grow-demo label {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: 600;
+  }
+
+  .readout {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grow-demo input {
+    display: block;
+    width: 100%;
+    margin: 0.75rem 0;
+    accent-color: var(--sl-color-accent);
+  }
+
+  .grow-demo input:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 3px;
+  }
+
+  .grow-demo p {
+    margin: 0.5rem 0 1rem;
+  }
+
+  .scroller {
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  .row {
+    display: flex;
+    box-sizing: border-box;
+    width: var(--row-width);
+    min-width: 320px;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg);
+  }
+
+  .part {
+    display: flex;
+    min-width: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 4.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    text-align: center;
+  }
+
+  .part strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fixed {
+    flex: 0 0 100px;
+    background: var(--sl-color-bg-inline-code);
+  }
+
+  .grow-one,
+  .grow-two {
+    background: var(--sl-color-accent-low);
+  }
+
+  .grow-one {
+    flex: 1 1 0;
+  }
+
+  .grow-two {
+    flex: 2 1 0;
+  }
+
+  .totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-top: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 30rem) {
+    .grow-demo label {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+  }
+</style>
