@@ -84,4 +84,10 @@ A content-sized Scroll Region can measure a modest list and cap its viewport wit
 | A positioned label does not make its panel taller | Positioned children are outside normal flow. | Give the owner a definite size or add a flow child. |
 | A Grid will not size itself around all its children | Content-sized outer Grids are not supported. | Give the Grid explicit or parent-assigned bounds. |
 
-The website diagrams and slider are explanatory geometry, not screenshots or output from Alicorn's renderer. For actual behavior, run the [Control Gallery](https://github.com/Carnival-Science/Alicorn/tree/master/examples/08_control_gallery) and inspect its [layout source](https://github.com/Carnival-Science/Alicorn/blob/master/examples/08_control_gallery/layout_surfaces.odin).
+## See the runtime result
+
+![The Control Gallery Workbench in its 520-logical-unit narrow layout.](https://raw.githubusercontent.com/Carnival-Science/Alicorn/b69c2b0b0511b019b6b04de617c05a80cb63f463/docs/assets/layout/control-gallery-narrow-windows.png)
+
+This is an actual native Windows SDL_GPU capture at 100% display scale with the D3D12 backend. The [showcase manifest](https://github.com/Carnival-Science/Alicorn/blob/b69c2b0b0511b019b6b04de617c05a80cb63f463/examples/08_control_gallery/media/showcase-manifest.md) records its source revision and capture setup.
+
+The diagrams and slider above explain layout geometry; they are not renderer output. For interactive behavior, run the [Control Gallery](https://github.com/Carnival-Science/Alicorn/tree/master/examples/08_control_gallery) and inspect its [layout source](https://github.com/Carnival-Science/Alicorn/blob/master/examples/08_control_gallery/layout_surfaces.odin).
