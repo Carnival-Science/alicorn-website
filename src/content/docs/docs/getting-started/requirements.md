@@ -1,21 +1,13 @@
 ---
 title: System requirements
-description: Toolchain and platform prerequisites for building Alicorn's native examples.
+description: Native toolchain prerequisites for building Alicorn applications.
 ---
 
-Alicorn is a source project for applications written in Odin. It does not have
-a separate runtime installer for end users.
+Alicorn applications are Odin programs. Install the native toolchain for your operating system, then obtain the reduced source package in [Your first native app](/docs/getting-started/first-app/).
 
 ## Odin
 
-Install the complete Odin distribution from the
-[official Odin installation guide](https://odin-lang.org/docs/install/).
-Keep the compiler together with its <code>base</code>, <code>core</code>, and
-<code>vendor</code> directories. The project documents its current tested
-compiler baseline in the
-[repository getting-started guide](https://github.com/Carnival-Science/Alicorn/blob/master/docs/getting-started.md).
-
-Check the compiler from a new terminal:
+Install the complete Odin distribution from the [official Odin installation guide](https://odin-lang.org/docs/install/). Use the compiler baseline documented by the Alicorn source package (currently `dev-2026-12`), and keep Odin together with its `base`, `core`, and `vendor` directories.
 
 ~~~sh
 odin version
@@ -23,32 +15,16 @@ odin version
 
 ## Native build tools
 
-The exact packages vary by operating system. The source guide is the current
-reference; the short outline is:
+- **Windows:** Visual Studio or Build Tools with Desktop development with C++, MSVC, and a Windows SDK. Use an Odin distribution that includes `vendor/sdl3/SDL3.dll`.
+- **macOS:** Xcode Command Line Tools and SDL3 3.4.20 development files (`brew install sdl3`).
+- **Linux:** SDL3 development files, a C compiler, Fontconfig, Vulkan development files, and Wayland development files when building for a Wayland session.
 
-- **Windows:** Visual Studio or Build Tools with Desktop development with C++,
-  MSVC, and a Windows SDK. Use an Odin distribution with its SDL3 vendor
-  package and runtime.
-- **macOS:** Xcode Command Line Tools and the SDL3 development package pinned
-  by the Alicorn host.
-- **Linux:** a graphical session, Vulkan-capable SDL3 development files,
-  Fontconfig, <code>pkg-config</code>, and a C compiler. Linux validation is
-  currently narrower than Windows/macOS validation.
+The ordinary native path uses SDL_GPU. It does not require wgpu-native; WebGPU is optional. The native AccessKit bridge is currently supported on Windows and macOS.
 
-The native AccessKit integration is currently Windows/macOS only. See
-[Accessibility status](/docs/guides/accessibility) for the boundary.
+The first build downloads the pinned Odin AccessKit binding and the AccessKit C 0.23.1 release archive. The complete archive is SHA-256 checked; only the current platform library, ABI header, and required notices are expanded. The verified archive stays cached so warm rebuilds work offline. See the [consumer guide](https://github.com/Carnival-Science/Alicorn/blob/master/docs/consumer.md) for exact dependency and packaging behavior.
 
 ## Verify the setup
 
-Clone the project and run the headless checks:
+Follow [Your first native app](/docs/getting-started/first-app/) to build an external Hello application from the reduced source package. The helper resolves Alicorn from the extracted package, so the application does not need a neighboring Alicorn checkout.
 
-~~~sh
-git clone https://github.com/Carnival-Science/Alicorn.git
-cd alicorn
-./tools/check.sh
-~~~
-
-On Windows, use <code>.\tools\check.ps1</code>. The check compiles examples
-and exercises the runtime without opening a native window.
-
-Next: [run your first app](/docs/getting-started/first-app).
+To develop Alicorn itself or run its complete maintainer checks, use the separate [contributor guide](https://github.com/Carnival-Science/Alicorn/blob/master/docs/development.md).
