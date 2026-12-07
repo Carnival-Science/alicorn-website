@@ -167,8 +167,10 @@ This site publishes that catalog at a pinned revision instead of forking it, so
 a component page cannot drift from the component.
 
 The pin is `alikit-catalog.json` at the repository root. It currently points at
-alicorn-kit `fded57a94e6a2c5bf44d8b980befe5a260ff5ed5`. To publish a new AliKit
-revision:
+alicorn-kit `a1eaca13bb00488b34f76ba6f16344ab5fe66bd3`, the tip of the
+`site/fded57a-text-fixes` branch: the reviewed catalog at `fded57a` plus the
+Table and Icon Picker fixes. Keep that branch until the pin moves past it. To
+publish a new AliKit revision:
 
 1. Set `revision` to the alicorn-kit commit to publish (a full 40-character SHA).
 2. Run `npm run sync:catalog` from the repository root.

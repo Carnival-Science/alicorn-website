@@ -55,12 +55,10 @@ initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
 		}
 		status := "Ready"
 		if index%5 == 0 { status = "Modified" }
-		// color_role is set because the pinned AliKit table paints an unset one
-		// in the window background color, which is unreadable on its rows.
 		app.source_cells[index] = {
-			{text=fmt.aprintf("Document %03d", index+1, allocator=app.allocator), color_role=.Text},
-			{text=notes, detail="Application-owned text", color_role=.Text},
-			{text=status, color_role=.Text},
+			{text=fmt.aprintf("Document %03d", index+1, allocator=app.allocator)},
+			{text=notes, detail="Application-owned text"},
+			{text=status},
 		}
 		app.source_rows[index] = table.Row{key=u64(index+1), cells=app.source_cells[index][:]}
 	}
