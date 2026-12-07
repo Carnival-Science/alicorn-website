@@ -131,7 +131,8 @@ button { font: inherit; color: inherit; }
 }
 .stage-caption { position: absolute; z-index: 1; left: 7%; top: 14%; margin: 0; color: #fbfcf7; font: 300 clamp(20px, 2.4vw, 30px)/1 var(--sans); letter-spacing: -.01em; text-shadow: 0 1px 12px rgb(14 40 110 / .45), 0 0 2px rgb(14 40 110 / .3); }
 .stage-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 9px; font: 10.5px/1.5 var(--mono); color: var(--muted); }
-.stage-name, .stage-status { background: var(--ground); padding: 0 4px; }
+.stage-name, .stage-status, .stage-version { background: var(--ground); padding: 0 4px; }
+.stage-version { color: inherit; }
 .lamp { width: 6px; height: 6px; background: var(--blue); animation: blink 1.4s steps(1) infinite; }
 .lamp[data-state="live"] { animation: none; }
 .lamp[data-state="error"] { background: var(--signal); animation: none; }

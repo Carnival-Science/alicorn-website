@@ -55,10 +55,12 @@ initialize :: proc(app: ^App, rt: ^alicorn.Runtime) {
 		}
 		status := "Ready"
 		if index%5 == 0 { status = "Modified" }
+		// color_role is set because the pinned AliKit table paints an unset one
+		// in the window background color, which is unreadable on its rows.
 		app.source_cells[index] = {
-			{text=fmt.aprintf("Document %03d", index+1, allocator=app.allocator)},
-			{text=notes, detail="Application-owned text"},
-			{text=status},
+			{text=fmt.aprintf("Document %03d", index+1, allocator=app.allocator), color_role=.Text},
+			{text=notes, detail="Application-owned text", color_role=.Text},
+			{text=status, color_role=.Text},
 		}
 		app.source_rows[index] = table.Row{key=u64(index+1), cells=app.source_cells[index][:]}
 	}
@@ -145,16 +147,24 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 		if ui.panel(ctx, key=alicorn.key_string("table-example-panel"), width=-1, height=-1,
 			grow=1, padding=8, fill=alicorn.style_color(ctx, .Surface), radius=10,
 			stroke=ui.border(1, alicorn.style_color(ctx, .Border), .Inside)) {
-			table.table(
-				ctx,
-				COLUMNS[:],
-				app.projection[:app.visible_count],
-				table.Options{accessible_label="Documents", row_header=true,
-					alternate_rows=true, max_visible_rows=10, measure_width=680},
-				key=alicorn.key_string("table-example-table"),
-				instance_id=7101,
-				recipe=app.recipe,
-			)
+			// A static table is as tall as its rows, so the demo scrolls it.
+			region := alicorn.scroll_region_begin(ctx, key=alicorn.key_string("table-example-scroll"),
+				content_height_auto=true, line_height=28,
+				style=ui.layout_style(.Column, width=-1, grow=1, clip=true),
+				label="Documents", axes=.Vertical, focusable=true)
+			if region.id != 0 {
+				table.table(
+					ctx,
+					COLUMNS[:],
+					app.projection[:app.visible_count],
+					table.Options{accessible_label="Documents", row_header=true,
+						alternate_rows=true, max_visible_rows=10, measure_width=680},
+					key=alicorn.key_string("table-example-table"),
+					instance_id=7101,
+					recipe=app.recipe,
+				)
+				alicorn.scroll_region_end(ctx)
+			}
 		}
 	}
 }

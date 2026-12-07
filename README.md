@@ -65,13 +65,16 @@ WebGPU renderer.
 | `src/lib/stage-loader.ts` | Supplies the ids the host expects, loads its scripts, and starts the app. |
 | `src/lib/stage.ts` | Stage config and the `StageMount` contract. The source drawer shows the app and the loader. |
 
-Rebuild after changing the app or updating Alicorn:
+Rebuild after changing the app or updating Alicorn. The build uses the
+checkout's HEAD commit (set `ALICORN_REV` for another), ignores uncommitted
+edits, and records the version in `src/data/stage-alicorn.json`, which the stage
+shows under the app:
 
 ```sh
 ./stage/build.sh [path/to/Alicorn]   # defaults to ../alicorn
 ```
 
-It needs Odin and `wasm-ld` (LLVM's lld; Homebrew's is keg-only and the script
+It needs Odin, node and `wasm-ld` (LLVM's lld; Homebrew's is keg-only and the script
 finds it). The app mounts in browsers that expose WebGPU, once the stage is at
 least 540 px wide. Otherwise, and under `?still`, the stage keeps the glass
 sky. Set `live: false` in `stage.ts` to put the stage back on standby.
@@ -101,8 +104,10 @@ capture assets and screenshot metadata from the published catalog.
 ```
 
 The demos build against the AliKit revision in `alikit-catalog.json` and the
-Alicorn revision AliKit pins in its `dependencies.lock.json`, both read with
-`git archive`, so the checkouts only need those commits. Test files are
+Alicorn checkout's HEAD commit (set `ALICORN_REV` for another), which may be
+newer than the revision AliKit pins. Both are read with `git archive`, so the
+checkouts only need those commits. The Alicorn version is recorded in
+`src/data/kit-alicorn.json` and shown under each preview. Test files are
 stripped first: Odin compiles `*_test.odin` into ordinary builds and some of
 them import packages that js/wasm cannot build. One demo runs per page, since
 the wasm keeps its application state in globals. To add a demo, copy the

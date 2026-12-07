@@ -6,10 +6,11 @@
 #
 # One wasm carries a demo for every catalog page; the page picks one by name.
 # The demos are the AliKit examples, so they build against the AliKit revision
-# in alikit-catalog.json and the Alicorn revision that AliKit pins in its
-# dependencies.lock.json (set ALICORN_REV to try another commit). Both are read with `git archive`, so the checkouts
+# in alikit-catalog.json and the Alicorn checkout's HEAD commit (set
+# ALICORN_REV for another). Both are read with `git archive`, so the checkouts
 # you pass need those commits but can be on any branch. With no AliKit path it
-# is cloned from GitHub. Needs Odin, node and wasm-ld (LLVM's lld) on PATH.
+# is cloned from GitHub. The Alicorn version is recorded in
+# src/data/kit-alicorn.json. Needs Odin, node and wasm-ld (LLVM's lld) on PATH.
 # The output is committed because CI does not build Odin.
 set -eu
 
@@ -38,12 +39,9 @@ if [ -z "$ALIKIT" ]; then
 fi
 mkdir "$WORK/kit" "$WORK/alicorn"
 git -C "$ALIKIT" archive "$KIT_REV" | tar -x -C "$WORK/kit"
-ALICORN_REV=${ALICORN_REV:-$(node -p "require('$WORK/kit/dependencies.lock.json').alicorn.revision")}
-git -C "$ALICORN" archive "$ALICORN_REV" | tar -x -C "$WORK/alicorn"
-
-# Odin compiles *_test.odin files into ordinary builds, and some of them import
-# core:testing and core:os, which js/wasm cannot build. Tests are not needed.
-find "$WORK/kit" "$WORK/alicorn" -name '*_test.odin' -delete
+"$SITE/stage/export-alicorn.sh" "$ALICORN" "${ALICORN_REV:-HEAD}" "$WORK/alicorn" "$WORK/version.json"
+# Test files do not build for js/wasm; see export-alicorn.sh.
+find "$WORK/kit" -name '*_test.odin' -delete
 
 ODIN_ROOT=$(odin root)
 mkdir -p "$OUT"
@@ -55,4 +53,6 @@ node "$WORK/alicorn/tools/patch_odin_wgpu_js.js" "$OUT/wgpu.js"
 cp "$WORK/alicorn/host/web/demand_scheduler.js" "$OUT/alicorn_demand_scheduler.js"
 cp "$WORK/alicorn/host/web/accessibility_dom.js" "$OUT/alicorn_accessibility_dom.js"
 cp "$WORK/alicorn/host/web/webgpu_ui_host.js" "$OUT/alicorn_webgpu_host.js"
-printf 'Kit build complete: %s (alicorn-kit %.7s, Alicorn %.7s)\n' "$OUT" "$KIT_REV" "$ALICORN_REV"
+cp "$WORK/version.json" "$SITE/src/data/kit-alicorn.json"
+ALICORN_VERSION=$(node -p "require('$WORK/version.json').version")
+printf 'Kit build complete: %s (alicorn-kit %.7s, Alicorn %s)\n' "$OUT" "$KIT_REV" "$ALICORN_VERSION"

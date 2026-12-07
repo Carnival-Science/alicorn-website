@@ -1,5 +1,7 @@
 ---
 import { stage } from '../../lib/stage';
+import { site } from '../../data/site';
+import alicorn from '../../data/stage-alicorn.json';
 ---
 <figure class="stage" aria-label="Alicorn app stage">
   <canvas class="glass" data-glass aria-hidden="true"></canvas>
@@ -15,6 +17,7 @@ import { stage } from '../../lib/stage';
     <span class="lamp" data-lamp aria-hidden="true"></span>
     <span class="stage-name">{stage.id.toLowerCase()} · {stage.width}×{stage.height}</span>
     <span class="stage-status" aria-live="polite"><span data-status>standby</span> · <span data-adapter>checking webgpu</span></span>
+    <a class="stage-version" href={`${site.repository}/commit/${alicorn.revision}`} title={`Built with Alicorn commit ${alicorn.revision}`}>alicorn {alicorn.version}</a>
     <button type="button" class="peek-toggle" data-peek-toggle aria-expanded="false" aria-controls="peek">
       <span aria-hidden="true">{'{ }'}</span> peek source
     </button>

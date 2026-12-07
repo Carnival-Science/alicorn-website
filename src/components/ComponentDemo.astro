@@ -3,6 +3,9 @@
  * A live AliKit component example compiled to WebAssembly and drawn with
  * Alicorn's WebGPU renderer (see src/lib/alicorn-embed.ts).
  */
+import { site } from '../data/site';
+import alicorn from '../data/kit-alicorn.json';
+
 interface Props {
   /** Catalog slug of the demo. */
   id: string;
@@ -23,6 +26,7 @@ const { id, height = 440 } = Astro.props;
     <span class="demo-lamp" data-demo-lamp aria-hidden="true"></span>
     <span class="demo-label">Live WebGPU preview</span>
     <span class="demo-status" aria-live="polite" data-demo-status>waiting</span>
+    <a class="demo-version" href={`${site.repository}/commit/${alicorn.revision}`} title={`Built with Alicorn commit ${alicorn.revision}`}>Alicorn {alicorn.version} · {alicorn.revision.slice(0, 7)}</a>
     <span class="demo-hint">Click the preview, then use Tab and the arrow keys.</span>
   </figcaption>
 </figure>
@@ -121,6 +125,7 @@ const { id, height = 440 } = Astro.props;
     color: var(--sl-color-gray-3);
   }
   .demo-label { color: var(--sl-color-gray-2); }
+  .demo-version { color: inherit; font-family: var(--sl-font-mono); }
   .demo-status { flex: 1; min-width: 0; font-family: var(--sl-font-mono); }
   .demo-lamp {
     width: 7px;
