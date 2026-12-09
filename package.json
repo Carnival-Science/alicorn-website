@@ -9,6 +9,8 @@
     "start": "astro dev",
     "sync:catalog": "node scripts/sync-alikit-catalog.mjs",
     "check:catalog": "node scripts/sync-alikit-catalog.mjs --check",
+    "gen:palette-demo": "node scripts/gen-palette-demo.mjs",
+    "check:palette-demo": "node scripts/gen-palette-demo.mjs --check",
     "check:links": "node scripts/check-links.mjs",
     "build": "astro build",
     "preview": "astro preview",

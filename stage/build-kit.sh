@@ -29,6 +29,9 @@ if ! command -v wasm-ld >/dev/null; then
 fi
 command -v wasm-ld >/dev/null || { echo "wasm-ld is not on PATH (install lld)" >&2; exit 1; }
 
+# The Command Palette preview is generated from the page's copyable code.
+node "$SITE/scripts/gen-palette-demo.mjs"
+
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
