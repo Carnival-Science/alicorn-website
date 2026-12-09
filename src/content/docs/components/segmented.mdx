@@ -4,8 +4,9 @@ description: Single selection over equal-width segments with Tab_List/Tab semant
 sidebar:
   order: 7
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:segmented</code> is a single-selection control over equal-width segments. It publishes
@@ -14,17 +15,30 @@ skipping, and keyboard, pointer, and assistive-technology activation parity. The
 translates to the active segment through Alicorn's paint-only motion and snaps under Reduce Motion.
 </div>
 
-## Preview
+## Runnable example
 
-<ComponentDemo id="segmented" height={340} />
+The [complete Odin example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/segmented/main.odin) is a runnable consumer of this package. It shows the component in an application-owned interface.
+
+<ReferencePreview
+  title="Segmented Control reference target"
+  target="segmented"
+  alt="Audio editing workspace with Wave, Spectral, and Notes segments above a spectral track, with Spectral selected."
+  description="Authored target for an audio-view segmented control; it is not a capture of the runnable example."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/segmented/main.odin"
+/>
 
 ## Installation
 
-Files: `segmented/segmented.odin`, `segmented/segmented_test.odin`,
-`examples/segmented/main.odin`, `examples/segmented/theme.json`.
+Production source closure: `segmented/segmented.odin`, `selection/selection.odin`,
+`theme_contract/contract.odin`. The complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
-import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import segmented "alikit:segmented"
 ```
@@ -46,7 +60,6 @@ any card, dialog, form, or page shell.
 ## Minimal example
 
 ```odin
-import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import segmented "alikit:segmented"
 
@@ -63,7 +76,7 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 		app.items[:],
 		app.selected,
 		segmented.Options{accessible_label="Workspace view", width=480},
-		key=alicorn.key_string("view"),
+		key=ui.key_string("view"),
 		instance_id=1,
 	); event.kind == .Selection_Proposed {
 		app.selected = event.value
@@ -81,6 +94,7 @@ immediately. With `Selection_Mode.Activate`, arrows move only the roving focus; 
 pointer, or semantic `Select` proposes a value.
 
 ```odin
+import ui "alicorn:ui"
 event := segmented.control(ctx, &app.view, app.items[:], app.selected,
 	segmented.Options{
 		accessible_label="Workspace view",
@@ -88,7 +102,7 @@ event := segmented.control(ctx, &app.view, app.items[:], app.selected,
 		selection_mode=.Activate,
 		no_wrap=true,
 	},
-	key=alicorn.key_string("view"), instance_id=41)
+	key=ui.key_string("view"), instance_id=41)
 switch event.kind {
 case .Selection_Proposed:
 	app.selected = event.value
@@ -105,6 +119,8 @@ The component ships one appearance because the moving indicator translates by wh
 segments. Customize geometry and theme roles:
 
 ```odin
+import ui "alicorn:ui"
+import alicorn "alicorn:runtime"
 event := segmented.control(ctx, &app.state, app.items[:], app.selected,
 	segmented.Options{
 		accessible_label="Density",
@@ -114,7 +130,7 @@ event := segmented.control(ctx, &app.state, app.items[:], app.selected,
 		corner_radius=12,
 		label_size=13,
 	},
-	key=alicorn.key_string("density"), instance_id=42,
+	key=ui.key_string("density"), instance_id=42,
 	recipe=segmented.Recipe{
 		track_surface_role=alicorn.style_extension_color_role_id("vendor.app.segmented", "track"),
 		indicator_surface_role=alicorn.style_extension_color_role_id("vendor.app.segmented", "indicator"),
@@ -210,8 +226,8 @@ while this component publishes `Tab_List`; explicit drive assertions are used.
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>3c9ccb9df5478008efe66082ef9d0a47b9ae98d6</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map

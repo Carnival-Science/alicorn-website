@@ -4,8 +4,9 @@ description: A controlled radio group with Radio_Group/Radio_Button semantics, o
 sidebar:
   order: 5
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:radio_group</code> is a controlled compound control for choosing one value from a
@@ -14,9 +15,17 @@ Tab stop, roving arrow navigation, disabled skipping, and pointer, keyboard, and
 assistive-technology activation parity.
 </div>
 
-## Preview
+<ReferencePreview
+  title="Radio Group reference target"
+  target="radio-group"
+  alt="Reading-layout preference card with compact, comfortable, spacious, and unavailable system choices, showing selected and focused states separately."
+  description="Authored target for card-style radio choices; it is not a capture of the runnable example."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/radio_group/main.odin"
+/>
 
-<ComponentDemo id="radio-group" height={440} />
+## Runnable example
+
+The [complete Odin example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/radio_group/main.odin) is a runnable consumer of this package. It shows the component in an application-owned interface.
 
 ## Responsibility split
 
@@ -34,7 +43,6 @@ identity, a focus request, and one pending proposal.
 Import the package through the AliKit collection:
 
 ```odin
-import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import radio "alikit:radio_group"
 ```
@@ -50,14 +58,18 @@ with only `-collection:alicorn=<alicorn>`. Copying `radio_group.odin` alone does
 exact copy path is compiled and smoked from a generated external consumer by
 `tools/validate_external_consumer.ps1`.
 
-## Copyable implementation
+## Package example and source-copy recipe
 
-Files: `radio_group/radio_group.odin`, `selection/selection.odin`,
-`theme_contract/contract.odin`, `radio_group/radio_group_test.odin`,
-`examples/radio_group/main.odin`, `examples/radio_group/theme.json`.
+Production source closure: `radio_group/radio_group.odin`, `selection/selection.odin`,
+`theme_contract/contract.odin`. The complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
-import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import radio "alikit:radio_group"
 
@@ -74,7 +86,7 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 		app.options[:],
 		app.selected,
 		radio.Options{accessible_label="Text size", orientation=.Vertical},
-		key=alicorn.key_string("text-size"),
+		key=ui.key_string("text-size"),
 		instance_id=1,
 	); event.kind == .Selection_Proposed {
 		app.selected = event.value
@@ -93,8 +105,9 @@ composed directly; the parts own the Button owner, `Radio_Button` semantics, rov
 state, and activation parity, while the author owns everything between `item_begin` and `item_end`.
 
 ```odin
+import ui "alicorn:ui"
 group, visible := radio.group_begin(ctx, &app.group, app.options[:], app.selected,
-	label="Text size", key=alicorn.key_string("size"), instance_id=41)
+	label="Text size", key=ui.key_string("size"), instance_id=41)
 if visible {
 	for option in app.options {
 		item, item_visible := radio.item_begin(ctx, &group, option)
@@ -233,8 +246,8 @@ instead of claiming a pattern that does not exist.
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>3c9ccb9df5478008efe66082ef9d0a47b9ae98d6</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map

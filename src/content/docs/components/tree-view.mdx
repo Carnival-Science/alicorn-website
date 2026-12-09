@@ -4,8 +4,9 @@ description: A virtualized, keyboard-navigable tree over an application-provided
 sidebar:
   order: 2
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:tree_view</code> renders and navigates a stable, preorder projection of visible tree
@@ -14,9 +15,17 @@ policy, and commands. AliKit owns fixed-row virtualization, indentation, focus r
 traversal, Tree semantics, and optional row-anchored context menus.
 </div>
 
-## Preview
+## Runnable example
 
-<ComponentDemo id="tree-view" height={420} />
+The [complete Odin example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/tree_view/main.odin) is a runnable consumer of this package. It shows the component in an application-owned interface.
+
+<ReferencePreview
+  title="Tree View reference target"
+  target="tree-view"
+  alt="Project browser with nested, expanded source folders, a selected Markdown file, and its field-note preview."
+  description="Authored target for hierarchical rows and a separate file preview pane; it is not a capture of the runnable example."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/tree_view/main.odin"
+/>
 
 ## Responsibility split
 
@@ -26,11 +35,16 @@ traversal, Tree semantics, and optional row-anchored context menus.
 | **`tree_view` / `tree_model`** | Visible-window validation, stable row focus/selection, indentation, keyboard traversal, reveal, and context-menu targeting. |
 | **Application** | Hierarchy, visible preorder projection, expansion/loading policy, mutation, selection policy, activation, and context-menu commands. |
 
-## Copyable implementation
+## Package example and source-copy recipe
 
-Files: `tree_view/tree_view.odin`, `tree_model/model.odin`,
-`tree_view/tree_view_test.odin`, `tree_model/model_test.odin`,
-`examples/tree_view/main.odin`.
+Production source closure: `tree_view/tree_view.odin`, `tree_model/model.odin`. The
+complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
 import ui "alicorn:ui"
@@ -167,8 +181,8 @@ assertions instead of claiming `.Roving_List` (which requires a `List_Box` conta
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>3c9ccb9df5478008efe66082ef9d0a47b9ae98d6</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map

@@ -4,8 +4,9 @@ description: Determinate and indeterminate progress with Progress semantics, a n
 sidebar:
   order: 6
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:progress</code> presents determinate or indeterminate work. A determinate bar
@@ -14,9 +15,17 @@ value/minimum/maximum. An indeterminate bar publishes no numeric value. The appl
 value, range, and indeterminate phase.
 </div>
 
-## Preview
+## Runnable example
 
-<ComponentDemo id="progress" height={480} />
+The [complete Odin example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/progress/main.odin) is a runnable consumer of this package. It shows the component in an application-owned interface.
+
+<ReferencePreview
+  title="Progress reference target"
+  target="progress"
+  alt="Media delivery dashboard with a determinate export bar, circular upload progress, and processing stages."
+  description="Authored use case for numeric, circular, and staged progress; it is not a capture of the runnable example."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/progress/main.odin"
+/>
 
 ## Responsibility split
 
@@ -30,13 +39,18 @@ The component has no timer, animation lifecycle, or application value. `State` h
 values from the most recent description: resolved fraction, phase, reduced-motion decision, and
 segment geometry.
 
-## Copyable implementation
+## Package example and source-copy recipe
 
-Files: `progress/progress.odin`, `progress/progress_test.odin`,
-`examples/progress/main.odin`, `examples/progress/theme.json`.
+Production source closure: `progress/progress.odin`, `theme_contract/contract.odin`. The
+complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
-import alicorn "alicorn:runtime"
 import ui "alicorn:ui"
 import progress "alikit:progress"
 
@@ -51,7 +65,7 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 		&app.upload,
 		app.value, 0, 100,
 		progress.Options{accessible_label="Upload progress", width=320},
-		key=alicorn.key_string("upload"),
+		key=ui.key_string("upload"),
 		instance_id=1,
 	)
 }
@@ -66,9 +80,10 @@ example does this for its four download bars and the loading bar.
 `progress` is a convenience wrapper over the public parts. A linear bar keeps the default parts:
 
 ```odin
+import ui "alicorn:ui"
 part, visible := progress.begin(ctx, &app.upload, app.value, 0, 100,
 	progress.Options{accessible_label="Upload progress", width=320},
-	key=alicorn.key_string("upload"), instance_id=43)
+	key=ui.key_string("upload"), instance_id=43)
 if visible {
 	progress.label(ctx, &part)
 	progress.value_text(ctx, &part)
@@ -85,9 +100,10 @@ A ring donut uses the same `begin` and semantics but owns its surfaces. The comp
 fraction-to-arc math:
 
 ```odin
+import ui "alicorn:ui"
 part, visible := progress.begin(ctx, &app.export, app.value, 0, 100,
 	progress.Options{accessible_label="Export", width=180},
-	key=alicorn.key_string("export-ring"), instance_id=44)
+	key=ui.key_string("export-ring"), instance_id=44)
 if visible {
 	// ... a circle track surface, then:
 	arc := progress.ring_shape(part.normalized) // Arc Surface_Shape
@@ -213,8 +229,8 @@ contract; explicit semantic assertions are the appropriate conformance check.
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>3c9ccb9df5478008efe66082ef9d0a47b9ae98d6</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map

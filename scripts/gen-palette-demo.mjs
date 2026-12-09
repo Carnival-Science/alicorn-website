@@ -25,7 +25,7 @@ const match = /```odin\n(import ui[\s\S]*?)```/.exec(mdx);
 if (!match) { console.error('copyable implementation not found'); process.exit(1); }
 let code = match[1];
 const steps = [
-  [/\tdefer palette\.destroy\(&app\.commands\)\n/, ''],
+  [/\tdefer palette\.destroy\(&app\.[A-Za-z_][A-Za-z0-9_]*\)\n/, ''],
   [/\tapp := App\{/, '\tapp = App{'],
   [/^main :: proc\(\)/m, 'run :: proc()'],
 ];

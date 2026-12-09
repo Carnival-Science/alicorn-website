@@ -21,6 +21,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 | `page` | The rendered catalog page. |
 | `source`, `tests`, `example` | Files that make the entry copyable and verifiable. |
 | `dependencies` | AliKit, Alicorn, and support-package imports. |
+| `copy` | Source files and import rewrites required for the documented source-copy path. |
 | `ownedState`, `applicationOwns` | The ownership split in machine-readable form. |
 | `parts` | Composable visual or semantic parts. |
 | `keyboard`, `accessibility` | Published input and semantic contracts. |
@@ -46,7 +47,7 @@ contracts without scraping prose.
   "schema": 1,
   "alicorn": {
     "repository": "https://github.com/Carnival-Science/Alicorn.git",
-    "revision": "47c9d4a7cd1f637876190fec899daeeac00a30ae"
+    "revision": "dbd862a62643553aa0fba818bd16d85f15eb85b4"
   },
   "components": [
     {

@@ -4,18 +4,33 @@ description: A native modal command palette with caller-owned items, stable IDs,
 sidebar:
   order: 1
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:command_palette</code> provides a themed modal palette for searching and activating a
 caller-owned action list. The application owns command discovery, stable IDs, ranking policy, and
-dispatch; AliKit owns the palette interaction, presentation, and focus restoration.
+dispatch; AliKit owns the palette interaction, presentation, and focus restoration. The component
+re-exports `Item`, `Item_ID`, and `Match`, so consumers can use its public input and result APIs
+without importing model types. Import `palette_model` only when using its independent helpers.
 </div>
 
-## Preview
+## Examples
 
-<ComponentDemo id="command-palette" height={440} />
+Start with the [minimal Quick Start](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/command_palette_quick_start/main.odin): it uses the stock palette with two caller-owned actions and needs only `alicorn:ui` and `alikit:command_palette`.
+
+The separate [reference application](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/command_palette/main.odin) runs with `--reference` to show the full Northstar workspace scene and prefill its query with `export`. Its visual target is the authored [Command Palette SVG](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/research/authoring-reliability/references/command-palette.svg); this page does not embed desktop application screenshots.
+
+The reference test checks the modal's 660 × 576 logical bounds at 1280 × 800, 960 × 720, and 760 × 640, plus query/result visibility, containment, filtering, selection semantics, activation, and focus restoration. TestUI observes retained text and geometry, not GPU pixels. Native pixel matching and DPI captures remain unverified.
+
+<ReferencePreview
+  title="Command Palette reference target"
+  target="command-palette"
+  alt="Command palette over a dark workspace, with a query field, three action rows, and keyboard hints."
+  description="Authored layout target for the runnable reference app; it is not a screenshot of Alicorn output."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/command_palette/main.odin"
+/>
 
 ## Responsibility split
 
@@ -25,59 +40,70 @@ dispatch; AliKit owns the palette interaction, presentation, and focus restorati
 | **`command_palette`** | Controlled query, cached match buffer, selection by stable ID, keyboard/pointer routing, panel appearance, and focus restoration. |
 | **Application** | Items and stable `Item_ID` values, matching/ranking policy in caller-filtered mode, open shortcut, and activation dispatch. |
 
+The compact `build` path owns its overlay and default row drawing. The reference scene composes the public query and result-list parts so it can add per-item icons and keyboard shortcuts. `Item` has no icon or shortcut fields, and `build` does not currently accept a custom-row callback, so the example maps each stable item ID to those presentation values.
+
+That custom shell imports `alicorn:runtime` for `modal_overlay_begin/end` and `semantic_describe_as`. Those public operations are not re-exported by `alicorn:ui`; the minimal `build` example below needs only `alicorn:ui` and `alikit:command_palette`.
+
 Use the palette for command access. Do not use it as a general dialog, a file picker, or a router:
 those are application or other-component concerns.
 
-## Copyable implementation
+## Package example and source-copy recipe
 
-Files: `command_palette/command_palette.odin`,
-`command_palette/command_palette_test.odin`, `examples/command_palette/main.odin`.
+Production source closure: `command_palette/command_palette.odin`,
+`palette_model/model.odin`, `palette_parts/parts.odin`. The complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
 import ui "alicorn:ui"
 import palette "alikit:command_palette"
 
+SAMPLE_ITEMS :: [2]palette.Item{
+	{id=palette.Item_ID(1), title="Open File", description="Browse the workspace"},
+	{id=palette.Item_ID(2), title="Build Project", keywords="compile"},
+}
+
 App :: struct {
-	commands: palette.State,
-	items:    [2]palette.Item,
+	palette_state: palette.State,
+	items:   [2]palette.Item,
 }
 
 render :: proc(app: ^App, ctx: ^ui.UI) {
-	_ = ui.text(ctx, "Command Palette", size=24)
+	_ = ui.text(ctx, "AliKit · Command Palette", size=24)
 }
 
-// Overlays describe after the ordinary root closes.
 render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
-	if !app.commands.open { return }
-	event := palette.build(ctx, &app.commands, app.items[:], ui.key_string("commands"))
+	if !app.palette_state.open { return }
+	event := palette.build(ctx, &app.palette_state, app.items[:],
+		ui.key_string("app-palette"),
+		palette.Options{title="Example Actions"})
 	if event.kind == .Activated {
-		// Dispatch event.item_id in application code.
+		// Dispatch the stable ID in application code.
 	}
 }
 
-// Open the palette at start so the example shows it; Ctrl+Shift+P reopens it.
-initialize :: proc(app: ^App, rt: ^ui.Runtime) {
-	_ = palette.open_palette(&app.commands, rt)
-}
-
 on_key :: proc(app: ^App, rt: ^ui.Runtime, key: ui.Application_Key) -> bool {
-	if key == .Open_Command_Palette && !app.commands.open {
-		return palette.open_palette(&app.commands, rt)
+	if !app.palette_state.open && key == .Open_Command_Palette {
+		return palette.open_palette(&app.palette_state, rt)
 	}
 	return false
 }
 
 main :: proc() {
-	app := App{
-		items = {
-			{id=1, title="Open File", description="Browse the workspace"},
-			{id=2, title="Build Project", keywords="compile"},
-		},
-	}
-	if !palette.init(&app.commands) { return }
-	defer palette.destroy(&app.commands)
-	ui.run(&app, render, title="Command Palette", on_initialize=initialize,
-		on_key=on_key, render_overlays=render_overlays)
+	app := App{items=SAMPLE_ITEMS}
+	if !palette.init(&app.palette_state) { return }
+	defer palette.destroy(&app.palette_state)
+	ui.run(&app, render,
+		title="AliKit Command Palette",
+		width=760,
+		height=520,
+		on_key=on_key,
+		render_overlays=render_overlays,
+	)
 }
 ```
 
@@ -115,8 +141,11 @@ visible but cannot be selected or activated.
 
 ## Styling, motion, and theme
 
-The default appearance uses Alicorn's `Surface` role and a neutral backdrop. Applications may
-enable `Options.appearance`:
+The default appearance uses Alicorn's `Surface` role and a neutral backdrop. Its query row includes
+a search affordance, and the focused field uses its caret and panel as the focus indication instead
+of drawing a second outline. Enabled result rows blend in `Accent_Hover` on pointer hover and use a
+stronger `Accent_Pressed` wash while pressed. The selected row keeps the `Selection` treatment;
+disabled rows do not show interactive washes. Applications may enable `Options.appearance`:
 
 | `Appearance` field | Effect |
 | --- | --- |
@@ -126,7 +155,8 @@ enable `Options.appearance`:
 
 The component registers no theme resources. Borrowed appearance values apply to the current
 build only. `Options.hide_title`, `query_prefix`, `query_height`, and `query_text_style` match an
-existing palette header without replacing the controlled query field.
+existing palette header without replacing the controlled query field. The public `input` part uses
+the same content-focused field policy for application-owned shells.
 
 The palette currently has no component-authored motion. Alicorn's modal overlay and control
 recipes own focus/hover presentation; keep application motion outside the palette shell.
@@ -164,6 +194,11 @@ covers:
 - the `.Modal_Dialog` pattern check with a positive run and a negative control that fails at a
   named step;
 - idle return after the palette closes.
+
+`command_palette/visual_output_test.odin` exercises the reference shell at all
+three logical viewports. `palette_parts/parts_test.odin` also checks that the
+default result title has visible shaped text after `row_surface` fills its
+Button owner.
 
 ```powershell
 odin test command_palette -collection:alicorn=<alicorn> -collection:alikit=.
@@ -203,8 +238,8 @@ frame.
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. AliKit is source-level; see
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>dbd862a62643553aa0fba818bd16d85f15eb85b4</code>. AliKit is source-level; see
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a> before updating the pair.</div>
 
 ## Source map
@@ -212,9 +247,12 @@ frame.
 - [Package](https://github.com/samanshaiza004/alicorn-kit/blob/main/command_palette/command_palette.odin)
 - [Tests](https://github.com/samanshaiza004/alicorn-kit/blob/main/command_palette/command_palette_test.odin)
 - [Parts tests](https://github.com/samanshaiza004/alicorn-kit/blob/main/command_palette/command_palette_parts_test.odin)
+- [Reference output test](https://github.com/samanshaiza004/alicorn-kit/blob/main/command_palette/visual_output_test.odin)
 - [Example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/command_palette/main.odin)
+- [Quick Start](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/command_palette_quick_start/main.odin)
 - [Parts example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/command_palette_parts/main.odin)
 - [Composition example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/command_palette_composition/main.odin)
 - [Guide](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/command-palette.md)
 - [Palette model](https://github.com/samanshaiza004/alicorn-kit/blob/main/palette_model/model.odin)
 - [Palette parts](https://github.com/samanshaiza004/alicorn-kit/blob/main/palette_parts/parts.odin)
+- [Authoring-reliability results](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/research/authoring-reliability/results/command-palette.md)

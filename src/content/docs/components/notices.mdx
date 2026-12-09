@@ -4,8 +4,9 @@ description: Runtime toast helpers plus copyable card and stack parts for inline
 sidebar:
   order: 8
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:notices</code> is a presentation layer over Alicorn's notice runtime. It adds
@@ -14,9 +15,17 @@ Real toasts stay on Alicorn's built-in overlay, which owns stable-ID deduplicati
 capacity, live-region announcements, and one-shot expiry.
 </div>
 
-## Preview
+## Runnable example
 
-<ComponentDemo id="notices" height={440} />
+The [complete Odin example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/notices/main.odin) is a runnable consumer of this package. It shows the component in an application-owned interface.
+
+<ReferencePreview
+  title="Notices reference target"
+  target="notices"
+  alt="Audio render queue with an inline peak warning, a saved confirmation, and an upload notice with retry and dismiss actions."
+  description="Authored target for inline cards and runtime toasts; it is not a capture of Alicorn output."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/notices/main.odin"
+/>
 
 ## Responsibility split
 
@@ -31,12 +40,19 @@ The package does not create a second notice queue. `post` and `emit` call the ru
 presentation of application-owned `Item` values; they do not schedule expiry or store runtime
 actions.
 
-## Copyable implementation
+## Package example and source-copy recipe
 
-Files: `notices/notices.odin`, `notices/notices_test.odin`, `examples/notices/main.odin`,
-`examples/notices/theme.json`.
+Production source closure: `notices/notices.odin`, `theme_contract/contract.odin`. The
+complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
+import ui "alicorn:ui"
 import notices "alikit:notices"
 
 // Between frames (for example from ui.run on_after_frame), with the host clock:
@@ -56,7 +72,7 @@ if event, found := notices.take_action(rt); found {
 
 // Inline presentation parts:
 if event := notices.stack(ctx, app.card_states[:], app.cards[:],
-	key=alicorn.key_string("notices"), recipe=app.recipe); event.kind != .None {
+	key=ui.key_string("notices"), recipe=app.recipe); event.kind != .None {
 	if event.kind == .Actioned { handle_action(event.action) }
 	if event.kind == .Dismissed { app.cards[0].retiring = true }
 	if event.kind == .Retire_Settled { remove_card(app) }
@@ -156,8 +172,8 @@ inline cards use explicit assertions. There is no negative pattern fixture to ru
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>3c9ccb9df5478008efe66082ef9d0a47b9ae98d6</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map

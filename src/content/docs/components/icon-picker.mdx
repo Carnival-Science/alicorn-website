@@ -4,8 +4,9 @@ description: A complete copyable icon chooser with search, two appearances, rovi
 sidebar:
   order: 3
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:icon_picker</code> is a complete composite built from public parts: search, a virtualized grid or list
@@ -16,9 +17,21 @@ Alicorn's public UI and runtime APIs. <code>picker()</code> is a convenience wra
 <code>item_end</code>, and <code>grid_end</code>.
 </div>
 
-## Preview
+## Examples
 
-<ComponentDemo id="icon-picker" height={480} />
+Start with the [minimal Quick Start](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker_quick_start/main.odin): an inline grid with eight caller-owned choices and stable-key selection. It imports only `alicorn:ui` and `alikit:icon_picker`.
+
+The [reference application](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker/main.odin) demonstrates the complete copyable composite inside a modal, including Grid/List switching and focus restoration. The [parts](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker_parts/main.odin) and [composition](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker_composition/main.odin) examples show custom rendering and dialog composition.
+
+The [authored List appearance target](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/research/authoring-reliability/references/icon-picker.svg) is a visual reference, not a desktop capture. The default example switches between Grid and List with Ctrl+2; retained-output tests verify the query and list text remain drawable after filtering and resizing.
+
+<ReferencePreview
+  title="Icon Picker reference target"
+  target="icon-picker"
+  alt="Icon chooser modal with a search field, icon grid, selected item, and list-appearance sample."
+  description="Authored Grid and List target; it is not a screenshot of Alicorn output."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker/main.odin"
+/>
 
 ## Responsibility split
 
@@ -28,11 +41,14 @@ Alicorn's public UI and runtime APIs. <code>picker()</code> is a convenience wra
 | **`icon_picker`** | Query and matches, search part, grid/list appearances, cell/row drawing, active key, reveal, and one activation proposal. |
 | **Application** | Choices, accepted selection, commands, surrounding dialog, and focus restoration. |
 
-## Copyable implementation
+## Package example and source-copy recipe
 
-Files: `icon_picker/icon_picker.odin`, `icon_picker/icon_picker_test.odin`,
-`examples/icon_picker/main.odin`. The example imports the package by relative path, so the pair
-builds with only the Alicorn collection; the test suite also proves the copied-source path.
+Production source closure: `icon_picker/icon_picker.odin`. The complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages. It has no intra-AliKit imports, so no AliKit
+collection is needed. Native builds still use the pinned AccessKit compiler arguments.
+Tests and examples remain in AliKit; the snippet below shows collection-based use.
+
 
 ```odin
 import alicorn "alicorn:runtime"
@@ -49,11 +65,11 @@ App :: struct {
 render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
 	if !app.open { return }
 	if alicorn.modal_overlay_begin(ctx, "icon-dialog") == 0 { return }
-	if ui.panel(ctx, width=420, height=alicorn.LAYOUT_SIZE_FIT_CONTENT, padding=16) {
+	if ui.panel(ctx, width=420, padding=16) {
 		_ = alicorn.semantic_description(ctx, .Dialog, "Choose an icon")
 		event := picker.picker(ctx, &app.icon, app.choices[:],
 			picker.Options{accessible_label="Icons"},
-			key=alicorn.key_string("app-icon-picker"),
+			key=ui.key_string("app-icon-picker"),
 			instance_id=1)
 		if event.kind == .Activated {
 			app.selected_key = event.key
@@ -138,7 +154,7 @@ has no theme contract. Appearance is controlled by `Options.appearance`:
 
 ## Conformance tests
 
-`icon_picker/icon_picker_test.odin` runs eleven external-package tests:
+`icon_picker/icon_picker_test.odin` runs fourteen external-package tests:
 
 - token matching, stable identity, and selection reconciliation;
 - keyboard, pointer, and semantic activation parity;
@@ -146,6 +162,7 @@ has no theme contract. Appearance is controlled by `Options.appearance`:
 - appearance switch with identical cell identity and bounds change;
 - filtering, IME yield, and search-focus arrow/Space yield;
 - 200-choice virtualization and reveal;
+- visible committed query, narrow resize containment, and visible List row name/detail glyphs;
 - the `.Modal_Dialog` pattern check with a positive run and a negative control;
 - Escape, outside-click, and nested overlay dismissal with focus restoration;
 - teardown idle and an application `Ctrl+F` focus interaction.
@@ -184,8 +201,8 @@ Headless tests do not exercise OS IME candidate windows, native accessibility br
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>dbd862a62643553aa0fba818bd16d85f15eb85b4</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map
@@ -194,6 +211,7 @@ Headless tests do not exercise OS IME candidate windows, native accessibility br
 - [Tests](https://github.com/samanshaiza004/alicorn-kit/blob/main/icon_picker/icon_picker_test.odin)
 - [Parts tests](https://github.com/samanshaiza004/alicorn-kit/blob/main/icon_picker/icon_picker_parts_test.odin)
 - [Example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker/main.odin)
+- [Quick Start](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker_quick_start/main.odin)
 - [Parts example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker_parts/main.odin)
 - [Composition example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/icon_picker_composition/main.odin)
 - [Guide](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/icon-picker.md)

@@ -4,8 +4,9 @@ description: A static, non-spanned presentation table with shared column tracks,
 sidebar:
   order: 10
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:table</code> is a static, composable, <strong>non-spanned</strong> presentation table
@@ -15,9 +16,17 @@ roving navigation, or activation. Column tracks, header parts, and cell semantic
 shared with <a href="../data-grid/">Data Grid</a> through <code>alikit:table_core</code>.
 </div>
 
-## Preview
+## Runnable example
 
-<ComponentDemo id="table" height={480} />
+The [complete Odin example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/table/main.odin) is a runnable consumer of this package. It shows the component in an application-owned interface.
+
+<ReferencePreview
+  title="Table reference target"
+  target="table"
+  alt="Read-only sound archive table with aligned columns, wrapped location notes, alternating rows, and recording metadata."
+  description="Authored target emphasizing shared tracks and intrinsic wrapped rows; it is not a capture of the runnable example."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/table/main.odin"
+/>
 
 ## Responsibility split
 
@@ -30,12 +39,19 @@ shared with <a href="../data-grid/">Data Grid</a> through <code>alikit:table_cor
 
 The component keeps no state and allocates nothing. It borrows `columns` and `rows` for the call.
 
-## Copyable implementation
+## Package example and source-copy recipe
 
-Files: `table/table.odin`, `table/table_test.odin`, `examples/table/main.odin`,
-`examples/table/theme.json`.
+Production source closure: `table/table.odin`, `table_core/table_core.odin`,
+`theme_contract/contract.odin`. The complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
+import ui "alicorn:ui"
 import table "alikit:table"
 
 table.table(
@@ -49,7 +65,7 @@ table.table(
 		max_visible_rows=10,
 		measure_width=680,
 	},
-	key=alicorn.key_string("documents"),
+	key=ui.key_string("documents"),
 	instance_id=1,
 	recipe=app.table_recipe,
 )
@@ -152,8 +168,8 @@ the contract.
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>3c9ccb9df5478008efe66082ef9d0a47b9ae98d6</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map

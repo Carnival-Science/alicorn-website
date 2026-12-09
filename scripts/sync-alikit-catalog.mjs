@@ -201,9 +201,23 @@ for (const [index, component] of components.entries()) {
     path: posix.join('src/content/docs/components', `${slug}.mdx`),
     contents: withSidebar(withDemo(page, slug), `sidebar:\n  order: ${index + 1}`),
   });
+
+  // The authored SVG is a design target embedded by ReferencePreview. Keep it
+  // pinned and synced with its AliKit page instead of relying on a missing
+  // local copy or an unpinned external image URL.
+  outputs.push({
+    path: posix.join('public/reference-previews', `${component.id}.svg`),
+    contents: await fetchText(`docs/research/authoring-reliability/references/${component.id}.svg`, false),
+  });
 }
 
 outputs.push(
+  {
+    // The package catalog links to the practical authoring guide. Preserve it
+    // in the consolidated component section so its relative link resolves.
+    path: 'src/content/docs/components/authoring/layout-cookbook.md',
+    contents: await fetchText(`${sourceRoot}/src/content/docs/authoring/layout-cookbook.md`),
+  },
   {
     path: 'src/content/docs/components/catalog.mdx',
     contents: withSidebar(
@@ -252,6 +266,12 @@ for (const file of await listManaged('public/captures')) {
     stale.push(posix.join('public/captures', file.name));
   }
 }
+for (const file of await listManaged('public/reference-previews')) {
+  if (file.isFile() && file.name.endsWith('.svg')) {
+    const rel = posix.join('public/reference-previews', file.name);
+    if (!outputs.some((output) => output.path === rel)) stale.push(rel);
+  }
+}
 
 const drift = [];
 for (const output of outputs) {
@@ -278,7 +298,7 @@ if (!check) {
 const label = check ? 'check' : 'sync';
 const changed = drift.length + stale.length;
 console.log(`${label}: alicorn-kit ${owner}/${repo}@${revision}`);
-console.log(`${label}: ${components.length} component pages, live previews, manifest + compatibility + registry`);
+console.log(`${label}: ${components.length} component pages, reference SVGs, layout cookbook, live previews, manifest + compatibility + registry`);
 console.log(`${label}: ${changed === 0 ? 'already current' : `${changed} file(s) ${check ? 'out of date' : 'updated'}`}`);
 for (const path of drift) console.log(`  ${check ? 'stale' : 'wrote'} ${path}`);
 for (const path of stale) console.log(`  ${check ? 'extra' : 'removed'} ${path}`);

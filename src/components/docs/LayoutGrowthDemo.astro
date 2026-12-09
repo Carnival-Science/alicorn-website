@@ -24,8 +24,8 @@
 
 <script>
   for (const demo of document.querySelectorAll("[data-grow-demo]")) {
-    const slider = demo.querySelector('input[type="range"]');
-    const row = demo.querySelector("[data-row]");
+    const slider = demo.querySelector<HTMLInputElement>('input[type="range"]');
+    const row = demo.querySelector<HTMLElement>("[data-row]");
     const widthReadout = demo.querySelector("[data-width]");
     const surplusReadout = demo.querySelector("[data-surplus]");
     const growOne = demo.querySelector("[data-grow-one]");

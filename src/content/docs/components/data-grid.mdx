@@ -4,8 +4,9 @@ description: An interactive dataset grid with one Tab stop, roving cell focus, s
 sidebar:
   order: 12
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:data_grid</code> is an interactive, virtualized, <strong>non-spanned</strong> grid over
@@ -15,9 +16,21 @@ publication, sort-header proposals, and one cell activation proposal. Shared col
 headers, and cell scaffolding come from <code>alikit:table_core</code>.
 </div>
 
-## Preview
+## Examples
 
-<ComponentDemo id="data-grid" height={480} />
+Start with the [minimal Quick Start](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/data_grid_quick_start/main.odin), which demonstrates controlled selection over three caller-owned rows without a surrounding application shell.
+
+The [reference application](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/data_grid/main.odin) is a larger runnable consumer with filtering, sorting, responsive columns, and 200 rows.
+
+The authoring-reliability target is an [authored Data Grid SVG](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/research/authoring-reliability/references/data-grid.svg), not a desktop capture. The example and its result log are linked from the [reference benchmark](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/research/authoring-reliability/reference-benchmark.md).
+
+<ReferencePreview
+  title="Data Grid reference target"
+  target="data-grid"
+  alt="Project data grid with aligned columns, a selected cell, filter controls, and status information."
+  description="Authored layout target for the runnable reference app; it is not a screenshot of Alicorn output."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/data_grid/main.odin"
+/>
 
 ## Responsibility split
 
@@ -31,12 +44,31 @@ headers, and cell scaffolding come from <code>alikit:table_core</code>.
 The component stores only ephemeral focus and proposal state. It publishes `Selected` from the
 application's `Selection` but never mutates it.
 
-## Copyable implementation
+The runnable reference example imports <code>alicorn:ui</code> and
+<code>alikit:data_grid</code>, without importing <code>alicorn:runtime</code>. The application
+owns its 200-row dataset, search projection, sorting, and responsive column widths. It reads the
+current viewport through the UI callback context to choose a bounded visible-row count.
 
-Files: `data_grid/data_grid.odin`, `data_grid/data_grid_test.odin`, `examples/data_grid/main.odin`,
-`examples/data_grid/theme.json`.
+For a long virtualized body, the shared header track grid reserves Alicorn's
+<code>SCROLLBAR_THICKNESS</code> inside the full-width header surface. Its decoration stays
+continuous while header and body resolve fractional columns from the same usable width. The
+gutter is requested only when the row count exceeds <code>max_visible_rows</code>, so short
+datasets do not leave a blank scrollbar strip. Both components use the shared header slot in
+<code>table_core</code>.
+
+## Package example and source-copy recipe
+
+Production source closure: `data_grid/data_grid.odin`, `table_core/table_core.odin`,
+`theme_contract/contract.odin`. The complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
+import ui "alicorn:ui"
 import data_grid "alikit:data_grid"
 
 event := data_grid.data_grid(
@@ -47,7 +79,7 @@ event := data_grid.data_grid(
 	app.selection,
 	data_grid.Options{accessible_label="Documents", row_header=true,
 		max_visible_rows=10, row_height=30},
-	key=alicorn.key_string("documents"),
+	key=ui.key_string("documents"),
 	instance_id=1,
 	recipe=app.recipe,
 )
@@ -114,7 +146,10 @@ question as an Alicorn-side proposal.
 - Up skipping a disabled row, Down, Home/End columns, Return activation, and pointer parity;
 - sortable header semantics, direction description, Press action, and `Sort_Proposed`;
 - 200-row virtualization with virtual semantic rows and Page Down reveal;
-- the native example smoke path.
+- header/body track alignment with and without a scrollbar, clipped-row bounds, visible cell text
+  at 1280, 960, and 760 px widths, and retained header identity across scrollbar transitions;
+- fractional TestUI presentation scales at 1×, 1.25×, 1.5×, and 2×;
+- the runnable example build against the pinned Alicorn and AccessKit collections.
 
 ```powershell
 odin test data_grid -define:ODIN_TEST_THREADS=1 -collection:alicorn=<alicorn> -collection:alikit=.
@@ -148,7 +183,7 @@ There is no `testui` data-grid pattern at the pinned revision; explicit drive as
 ## Compatibility
 
 <div class="pin-note"><strong>Pin:</strong> built against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<code>dbd862a62643553aa0fba818bd16d85f15eb85b4</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map
@@ -157,5 +192,6 @@ There is no `testui` data-grid pattern at the pinned revision; explicit drive as
 - [Shared presentation](https://github.com/samanshaiza004/alicorn-kit/blob/main/table_core/table_core.odin)
 - [Tests](https://github.com/samanshaiza004/alicorn-kit/blob/main/data_grid/data_grid_test.odin)
 - [Example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/data_grid/main.odin)
+- [Quick Start](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/data_grid_quick_start/main.odin)
 - [Theme JSON](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/data_grid/theme.json)
 - [Guide](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/data-grid.md)

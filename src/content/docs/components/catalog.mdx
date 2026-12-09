@@ -8,12 +8,17 @@ sidebar:
 
 AliKit is a small, optional set of source-level Odin packages built on Alicorn. It does not add
 another runtime, component lifecycle, or application state store. This catalog describes the
-packages that exist today; every entry links to a page with the interactive preview, copyable source,
+packages that exist today; every entry links to a page with a runnable example, copyable source,
 contract, tests, API, and limits.
+
+For practical sizing, alignment, virtual-list, and overflow patterns, see the
+[layout cookbook](../authoring/layout-cookbook/).
+The component-by-component audit coverage and remaining validation limits are recorded in the
+[authoring-quality sweep on GitHub](https://github.com/samanshaiza004/alicorn-kit/blob/main/docs/research/authoring-quality-sweep.md).
 
 ## Available components
 
-| Package | Use it for | interactive preview |
+| Package | Use it for | Example page |
 | --- | --- | --- |
 | [`alikit:command_palette`](/components/command-palette/) | An accessible modal palette with a controlled query, selection, keyboard navigation, virtualized results, public result parts, and focus restoration. | [Command Palette](/components/command-palette/) |
 | [`alikit:tree_view`](/components/tree-view/) | Accessible virtualized tree rows, indentation, focus reveal, keyboard navigation, and optional row-anchored context menus. | [Tree View](/components/tree-view/) |
@@ -27,6 +32,8 @@ contract, tests, API, and limits.
 | [`alikit:menu`](/components/menu/) | An anchored dropdown built from trigger/popup/row/separator/group parts with custom row rendering and one chosen command. | [Menu](/components/menu/) |
 | [`alikit:table`](/components/table/) | A static, non-spanned presentation table with shared column tracks, headers, cell scaffolding, intrinsic wrapped rows, and optional virtualization. | [Table](/components/table/) |
 | [`alikit:data_grid`](/components/data-grid/) | An interactive dataset grid with one Tab stop, roving cell focus, selection publication, sort proposals, and essential virtualization. | [Data Grid](/components/data-grid/) |
+| [`alikit:dialog`](/components/dialog/) | Composable Dialog and Alert Dialog parts with dismissal policy, initial focus, focus restoration, and nested overlays. | [Dialog](/components/dialog/) |
+| [`alikit:scroll_area`](/components/scroll-area/) | Bounded or intrinsic retained scrolling with keyboard navigation, Scroll View semantics, and scrollbar part geometry. | [Scroll Area](/components/scroll-area/) |
 | [`alikit:table_core`](/docs/reference/manifest/) | Shared presentation for Table and Data Grid: column/cell/row shapes, tracks, headers, and cell semantics. | Support package |
 | [`alikit:palette_model`](/docs/reference/manifest/) | Filtering and navigating a caller-owned list without UI dependencies. | Model package |
 | [`alikit:tree_model`](/docs/reference/manifest/) | UI-independent tree-row validation, keyboard navigation, stable focus/selection, and paged-window reconciliation. | Model package |
@@ -54,15 +61,13 @@ AliKit is source-level Odin with three authoring paths:
 2. **Parts.** Use the same collections and compose the package's `*_begin` / part / `*_end`
    procedures. The complete wrappers use the same parts.
 3. **Behaviors or copied source.** `alikit:selection` is a pure behavior package. A copied
-   component becomes application code: copy its declared `source` files plus any dependency files
-   listed under `copy` in `components.json`, then rewrite the intra-AliKit imports to local
-   relative packages. For example, a radio-group copy needs `selection/` and `theme_contract/`
-   beside it and compiles with only `-collection:alicorn=<alicorn>`; copying
-   `radio_group.odin` alone does not compile.
+   component becomes application code: use its `copy` recipe in `components.json` for the full
+   source closure and import rewrites. Each current component's copied sources build with only
+   `-collection:alicorn=<alicorn>`; copying a single component file may omit dependencies.
 
 `tools/validate_external_consumer.ps1` generates a standalone consumer outside the repository,
-builds the collection-import and copied-source paths, and runs native smokes. `components.json`
-records the audited copy recipes and exact package dependencies.
+builds the collection-import path and copied sources for all 14 catalog components, and runs native
+smokes. `components.json` records every copy recipe and exact package dependencies.
 
 ## Choosing a result-list path
 

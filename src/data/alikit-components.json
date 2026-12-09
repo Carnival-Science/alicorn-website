@@ -6,11 +6,11 @@
   "alicorn": {
     "repository": "https://github.com/Carnival-Science/Alicorn.git",
     "ref": "master",
-    "revision": "47c9d4a7cd1f637876190fec899daeeac00a30ae"
+    "revision": "062cbd782331280052d19d7c6edcf0e8d0ddef00"
   },
   "accesskit_binding": {
     "repository": "https://github.com/samanshaiza004/odin-accesskit.git",
-    "revision": "e290e5f55da9cfb5e5622e4a9e5be3b691a7b82b"
+    "revision": "51b85cd3337a127eea4bad69522abc880df6b43e"
   },
   "validation": {
     "native": "./tools/test.ps1 -Odin odin",
@@ -30,7 +30,8 @@
         "command_palette/command_palette.odin"
       ],
       "tests": [
-        "command_palette/command_palette_test.odin"
+        "command_palette/command_palette_test.odin",
+        "command_palette/visual_output_test.odin"
       ],
       "example": "examples/command_palette/main.odin",
       "dependencies": [
@@ -96,6 +97,9 @@
         "Event",
         "Search_Mode",
         "Status",
+        "Item",
+        "Item_ID",
+        "Match",
         "init",
         "destroy",
         "open_palette",
@@ -130,7 +134,20 @@
       "partExamples": [
         "examples/command_palette_parts/main.odin",
         "examples/command_palette_composition/main.odin"
-      ]
+      ],
+      "copy": {
+        "sources": [
+          "command_palette/command_palette.odin",
+          "palette_model/model.odin",
+          "palette_parts/parts.odin"
+        ],
+        "importRewrites": {
+          "alikit:palette_model": "../palette_model",
+          "alikit:palette_parts": "../palette_parts"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
     },
     {
       "id": "tree-view",
@@ -222,7 +239,18 @@
         "Paged windows report Range_Requested",
         "Headless tests do not prove native screen-reader traversal",
         "No filesystem or expansion policy"
-      ]
+      ],
+      "copy": {
+        "sources": [
+          "tree_view/tree_view.odin",
+          "tree_model/model.odin"
+        ],
+        "importRewrites": {
+          "alikit:tree_model": "../tree_model"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
     },
     {
       "id": "icon-picker",
@@ -249,7 +277,7 @@
         ],
         "importRewrites": {},
         "collectionRequired": false,
-        "note": "Copy the package directory beside the application; it has no intra-AliKit imports."
+        "note": "This is a single-file component with no intra-AliKit imports. No AliKit collection is needed."
       },
       "ownedState": "State (query buffer, filtered matches, active key)",
       "applicationOwns": [
@@ -373,7 +401,7 @@
           "alikit:palette_model": "../palette_model"
         },
         "collectionRequired": false,
-        "note": "Copy palette_parts beside palette_model and rewrite the palette_model import to the local package."
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
       },
       "ownedState": "State (selection, list owner, reveal/focus request)",
       "applicationOwns": [
@@ -492,7 +520,7 @@
           "alikit:theme_contract": "../theme_contract"
         },
         "collectionRequired": false,
-        "note": "Copy radio_group beside selection and theme_contract and rewrite both intra-AliKit imports. Copying radio_group.odin alone does not compile."
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
       },
       "ownedState": "State (active roving value, focus request, pending proposal)",
       "applicationOwns": [
@@ -653,7 +681,18 @@
         "Default value text is %.0f%% unless value_label is supplied",
         "A ring Arc requires a nonzero sweep",
         "Headless tests do not prove native announcements"
-      ]
+      ],
+      "copy": {
+        "sources": [
+          "progress/progress.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
     },
     {
       "id": "segmented",
@@ -688,7 +727,8 @@
         "track",
         "moving selected indicator",
         "segment Button owner",
-        "segment label"
+        "segment label",
+        "optional custom decorative item content"
       ],
       "keyboard": [
         "Tab reaches the control once",
@@ -725,7 +765,10 @@
         "theme_contract_satisfied",
         "theme_contract_missing_required",
         "control_semantic_id",
-        "segment_semantic_id"
+        "segment_semantic_id",
+        "Presentation",
+        "Item_Visual",
+        "Draw_Item_Proc"
       ],
       "limits": [
         "Equal-width segments only",
@@ -733,7 +776,20 @@
         "The indicator animates only translation, not width",
         "No testui segmented pattern at the pinned revision",
         "Headless tests do not prove a physical screen-reader session"
-      ]
+      ],
+      "copy": {
+        "sources": [
+          "segmented/segmented.odin",
+          "selection/selection.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:selection": "../selection",
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
     },
     {
       "id": "notices",
@@ -812,7 +868,18 @@
         "Inline cards do not publish live-region announcements",
         "Transient notices need a monotonic now_ns",
         "Custom cards inside the built-in toast overlay are a core gap"
-      ]
+      ],
+      "copy": {
+        "sources": [
+          "notices/notices.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
     },
     {
       "id": "sidebar",
@@ -910,7 +977,20 @@
       "partExamples": [
         "examples/sidebar_parts/main.odin",
         "examples/sidebar_composition/main.odin"
-      ]
+      ],
+      "copy": {
+        "sources": [
+          "sidebar/sidebar.odin",
+          "selection/selection.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:selection": "../selection",
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
     },
     {
       "id": "table",
@@ -999,7 +1079,20 @@
         "Built-in sorting/filtering/editing are not included",
         "Unrealized virtual rows do not export per-cell values",
         "No table testui pattern at the pinned revision"
-      ]
+      ],
+      "copy": {
+        "sources": [
+          "table/table.odin",
+          "table_core/table_core.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:table_core": "../table_core",
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
     },
     {
       "id": "menu",
@@ -1027,6 +1120,19 @@
         "alicorn:ui",
         "alikit:theme_contract"
       ],
+      "copy": {
+        "sources": [
+          "menu/menu.odin",
+          "selection/selection.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:selection": "../selection",
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      },
       "ownedState": "State (open/anchor/panel/scroll nodes, active roving identity, focus restoration, pending chosen key)",
       "applicationOwns": [
         "items",
@@ -1120,7 +1226,8 @@
         "data_grid/data_grid.odin"
       ],
       "tests": [
-        "data_grid/data_grid_test.odin"
+        "data_grid/data_grid_test.odin",
+        "examples/data_grid/main_test.odin"
       ],
       "example": "examples/data_grid/main.odin",
       "dependencies": [
@@ -1200,7 +1307,204 @@
         "Built-in sorting/filtering/editing are not included",
         "Unrealized virtual rows do not export per-cell values",
         "No data-grid testui pattern at the pinned revision"
-      ]
+      ],
+      "copy": {
+        "sources": [
+          "data_grid/data_grid.odin",
+          "table_core/table_core.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:table_core": "../table_core",
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
+    },
+    {
+      "id": "dialog",
+      "name": "Dialog",
+      "package": "alikit:dialog",
+      "kind": "component",
+      "status": "stable",
+      "purpose": "Composable Dialog and Alert_Dialog parts with dismissal policy, initial focus, focus restoration, and nested overlay behavior.",
+      "page": "/components/dialog/",
+      "source": [
+        "dialog/dialog.odin"
+      ],
+      "tests": [
+        "dialog/dialog_test.odin"
+      ],
+      "example": "examples/dialog/main.odin",
+      "dependencies": [
+        "alicorn:runtime",
+        "alicorn:ui",
+        "alikit:theme_contract"
+      ],
+      "ownedState": "State (open state, opener identity, focus restoration, pending dismissal event)",
+      "applicationOwns": [
+        "when to open and close",
+        "dialog copy and content",
+        "action meaning and dispatch",
+        "configured destructive-action focus policy"
+      ],
+      "parts": [
+        "dialog surface",
+        "title",
+        "description",
+        "content slot",
+        "action row",
+        "primary/cancel/custom actions",
+        "optional close affordance",
+        "Alert semantic companion"
+      ],
+      "keyboard": [
+        "Escape dismisses Dialog by default and is prevented for Alert_Dialog",
+        "Tab traversal stays within the topmost modal overlay",
+        "initial focus is configurable by target and key",
+        "dismissal restores focus to the opener"
+      ],
+      "accessibility": [
+        "Dialog role with title and description",
+        "Alert_Dialog publishes an assertive Alert companion",
+        "focus stays within the active overlay",
+        "action buttons use ordinary button semantics"
+      ],
+      "themeRoles": {
+        "panel_surface_role": "Surface",
+        "backdrop_surface_role": "Surface"
+      },
+      "api": [
+        "State",
+        "Options",
+        "Variant",
+        "Escape_Policy",
+        "Backdrop_Policy",
+        "Focus_Target",
+        "Action_Kind",
+        "Event",
+        "open",
+        "open_from_node",
+        "close",
+        "begin",
+        "title",
+        "description",
+        "content_begin",
+        "content_end",
+        "action_row_begin",
+        "action_row_end",
+        "action",
+        "close_affordance",
+        "dismiss",
+        "dialog_semantic_id",
+        "alert_semantic_id"
+      ],
+      "limits": [
+        "Dialog panel uses a themed container because arbitrary-child surface fit-content is unavailable at the pinned Alicorn revision",
+        "The built-in action helper uses a fixed 32 px height",
+        "Opening and closing are immediate; no motion contract is provided",
+        "Headless tests do not prove native screen-reader announcements or platform modal behavior"
+      ],
+      "copy": {
+        "sources": [
+          "dialog/dialog.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
+    },
+    {
+      "id": "scroll-area",
+      "name": "Scroll Area",
+      "package": "alikit:scroll_area",
+      "kind": "component",
+      "status": "stable",
+      "purpose": "Bounded or intrinsic retained scrolling with keyboard navigation, Scroll_View semantics, and scrollbar part geometry.",
+      "page": "/components/scroll-area/",
+      "source": [
+        "scroll_area/scroll_area.odin"
+      ],
+      "tests": [
+        "scroll_area/scroll_area_test.odin"
+      ],
+      "example": "examples/scroll_area/main.odin",
+      "dependencies": [
+        "alicorn:runtime",
+        "alicorn:ui",
+        "alikit:theme_contract"
+      ],
+      "ownedState": "State (resolved extent and viewport, offsets, bar visibility, pending focus, interaction-scope lifetime)",
+      "applicationOwns": [
+        "scroll content and logical extent",
+        "line metrics or explicit viewport size",
+        "theme registration and recipe",
+        "commands that reveal application content"
+      ],
+      "parts": [
+        "Scroll_View region",
+        "runtime-owned track and thumb geometry",
+        "optional frame surface role"
+      ],
+      "keyboard": [
+        "Up/Down move by one logical line",
+        "Page Up/Down move by one viewport minus one line",
+        "Home/End move to the content bounds",
+        "Wheel input and scrollbar drag remain runtime-owned"
+      ],
+      "accessibility": [
+        "Scroll_View role with accessible name and description",
+        "One focusable region by default",
+        "No platform screen-reader scrolling claim at the pinned revision"
+      ],
+      "themeRoles": {
+        "frame_surface_role": "Optional namespaced extension role",
+        "track_role": "Scrollbar_Track",
+        "thumb_role": "Scrollbar_Thumb",
+        "corner_role": "Surface"
+      },
+      "api": [
+        "Options",
+        "Recipe",
+        "State",
+        "Bar_Geometry",
+        "begin",
+        "end",
+        "request_focus",
+        "scroll_to",
+        "scroll_to_line",
+        "scroll_page",
+        "bar_geometry",
+        "thumb_parts",
+        "content_height_from_lines",
+        "content_height_from_measure",
+        "theme_scrollbar_recipe",
+        "theme_contract_default",
+        "theme_contract_check",
+        "theme_contract_satisfied"
+      ],
+      "limits": [
+        "Does not virtualize; use virtual_list_begin or Data Grid for large repeated data",
+        "Horizontal keyboard scrolling is not provided",
+        "Scroll_View semantic scroll actions are unavailable at the pinned revision",
+        "Fit-content viewport sizing is component-computed because the pinned runtime does not resolve a Scroll_Region fit height inside a Column",
+        "Scrollbar colors are theme-level rather than per-region overrides"
+      ],
+      "copy": {
+        "sources": [
+          "scroll_area/scroll_area.odin",
+          "theme_contract/contract.odin"
+        ],
+        "importRewrites": {
+          "alikit:theme_contract": "../theme_contract"
+        },
+        "collectionRequired": false,
+        "note": "Copy all listed files into sibling packages and apply the declared import rewrites. No AliKit collection is needed."
+      }
     }
   ],
   "supportingPackages": [

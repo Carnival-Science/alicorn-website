@@ -4,8 +4,9 @@ description: A copyable parts-based result list for applications that own the pa
 sidebar:
   order: 4
 ---
-
 import ComponentDemo from '../../../components/ComponentDemo.astro';
+
+import ReferencePreview from '../../../components/ReferencePreview.astro';
 
 <div class="lede">
 <code>alikit:palette_parts</code> is a copyable, parts-based variant of the command palette's
@@ -15,9 +16,17 @@ activation event. The application owns the query, matching and ranking, commands
 dismissal, and focus restoration.
 </div>
 
-## Preview
+## Runnable example
 
-<ComponentDemo id="palette-parts" height={420} />
+The [complete Odin example](https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/palette_parts/main.odin) is a runnable consumer of this package. It shows the component in an application-owned interface.
+
+<ReferencePreview
+  title="Palette Parts reference target"
+  target="palette-parts"
+  alt="A repository command overlay with app-owned query and a custom selected result list built from Palette Parts."
+  description="Authored target for the parts-based result list in an application-owned shell; not a capture of the runnable example."
+  href="https://github.com/samanshaiza004/alicorn-kit/blob/main/examples/palette_parts/main.odin"
+/>
 
 ## Responsibility split
 
@@ -31,29 +40,36 @@ This package deliberately does not wrap `alikit:command_palette`. It exists to s
 of the stock palette are ordinary public Alicorn facilities and which policy remains
 application-owned. The stock palette remains the complete choice.
 
-## Copyable implementation
+## Package example and source-copy recipe
 
-Files: `palette_parts/parts.odin`, `palette_parts/parts_test.odin`,
-`palette_parts/pilot_test.odin`, `examples/palette_parts/main.odin`.
+Production source closure: `palette_parts/parts.odin`, `palette_model/model.odin`. The
+complete recipe is in
+[`components.json`](https://github.com/samanshaiza004/alicorn-kit/blob/main/components.json);
+place copied files in sibling packages and apply its `importRewrites`. No AliKit
+collection is required; native builds still use Alicorn’s pinned AccessKit compiler
+arguments. Tests and examples remain in AliKit. The import snippet below shows ordinary
+collection-based package use.
+
 
 ```odin
 import ui "alicorn:ui"
-import model "alikit:palette_model"
+import model "alikit:palette_model" // optional substring-filter helper
 import parts "alikit:palette_parts"
 
-ITEMS := [2]model.Item{
-	{id=model.Item_ID(1), title="Open File", description="Browse the workspace"},
-	{id=model.Item_ID(2), title="Build Project", keywords="compile"},
+ITEMS := [2]parts.Item{
+	{id=parts.Item_ID(1), title="Open File", description="Browse the workspace"},
+	{id=parts.Item_ID(2), title="Build Project", keywords="compile"},
 }
 
 App :: struct {
-	matches: [2]model.Match,
+	query:   ui.Text_Buffer,
+	matches: [2]parts.Match,
 	visible: int,
 	results: parts.State,
 }
 
 render :: proc(app: ^App, ctx: ^ui.UI) {
-	app.visible, _ = model.filter(ITEMS[:], "", app.matches[:])
+	app.visible, _ = model.filter(ITEMS[:], app.query.text, app.matches[:])
 	event := parts.results(
 		ctx,
 		&app.results,
@@ -67,6 +83,10 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 	}
 }
 ```
+
+`parts.Item`, `parts.Item_ID`, and `parts.Match` are the public input types. This example imports
+`palette_model` only for its optional substring-filter helper; matching and ranking remain
+application policy.
 
 Pass a fresh visible slice each description. The part never stores item strings. `handle_key` is
 the application's keyboard path when its query field owns focus:
@@ -106,6 +126,8 @@ selected/current identity.
 
 - Visual parts are attached for `.Icon`, `.Label`, `.Content`, and `.Selected_Indicator`, so an
   application can restyle without changing behavior.
+- `row_surface` adds a theme-local `Accent_Hover` wash and a stronger `Accent_Pressed` wash for
+  enabled rows. The selected row retains its `Selection` fill; disabled rows receive no state wash.
 - The part uses Alicorn core roles (`Surface`, `Text`, `Muted_Text`, `Selection`, `Accent`); it
   declares no theme contract.
 - `Options` carries the accessible label, empty label, row height, list maximum height, semantic
@@ -177,8 +199,8 @@ focus owner model.
 
 ## Compatibility
 
-<div class="pin-note"><strong>Pin:</strong> built and captured against Alicorn
-<code>47c9d4a7cd1f637876190fec899daeeac00a30ae</code>. See
+<div class="pin-note"><strong>Pin:</strong> built and tested against Alicorn
+<code>3c9ccb9df5478008efe66082ef9d0a47b9ae98d6</code>. See
 <a href="/docs/reference/compatibility/">Compatibility and pinning</a>.</div>
 
 ## Source map
