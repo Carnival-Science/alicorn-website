@@ -90,8 +90,9 @@ const demoHeights = {
 };
 
 /**
- * Replace AliKit's native screenshot section with the live WebGPU demo. Pages
- * without an embed lose the screenshot and its import as well.
+ * Replace AliKit's native screenshot section with the live WebGPU demo. Newer
+ * pages use an Examples or Runnable example section instead of a capture; put
+ * the generated demo there so the copyable example and live preview stay paired.
  */
 function withDemo(text, slug) {
   const height = demoHeights[slug];
@@ -110,7 +111,7 @@ function withDemo(text, slug) {
     if (captureTag.test(output)) {
       output = output.replace(captureTag, demo);
     } else if (!output.includes('<ComponentDemo id="' + slug + '"')) {
-      output = output.replace(/(## Preview\s*\n)/, "$1\n" + demo);
+      output = output.replace(/(^## (?:Preview|Examples|Runnable example)\s*\n)/im, "$1\n" + demo);
     }
   } else {
     output = output.replace(captureImport, "").replace(captureTag, "");
