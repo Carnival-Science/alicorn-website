@@ -98,8 +98,10 @@ keycap :: proc(ctx: ^ui.UI, label: string, key: u64) {
 		shape=alicorn.Surface_Shape{kind=.Rounded_Rectangle, corner_radius=4},
 		fill=alicorn.style_color(ctx, .Border),
 		label="keycap") != 0 {
-		_ = ui.text(ctx, label, key=ui.key_u64(1), size=11,
-			color=alicorn.style_color(ctx, .Muted_Text), decorative=true)
+		// Positioned, so the label centres on its glyphs: flow text sits high in
+		// an 18px cap because its line box is taller than its letters.
+		_ = ui.positioned_text(ctx, label, keycap_width(label)*0.5, 9.5, key=ui.key_u64(1), size=11,
+			color=alicorn.style_color(ctx, .Muted_Text), horizontal=.Center, vertical=.Middle)
 		alicorn.surface_end(ctx)
 	}
 }
@@ -202,8 +204,9 @@ render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
 		search_row(app, ctx)
 		rule(ctx, "palette-rule-top")
 		if command_count(app) == 0 {
-			if ui.row(ctx, key=alicorn.key_string("palette-empty"), height=96, align=.Center, justify=.Center) {
-				_ = ui.text(ctx, "No results found.", size=14, color=alicorn.style_color(ctx, .Muted_Text))
+			if ui.row(ctx, key=alicorn.key_string("palette-empty"), width=PANEL_WIDTH, height=96, padding=0) {
+				_ = ui.positioned_text(ctx, "No results found.", PANEL_WIDTH*0.5, 48, key=ui.key_u64(1), size=14,
+					color=alicorn.style_color(ctx, .Muted_Text), horizontal=.Center, vertical=.Middle, decorative=false)
 			}
 		} else {
 			result_list(app, ctx)
@@ -216,11 +219,11 @@ render_overlays :: proc(app: ^App, ctx: ^ui.UI) {
 
 // panel_height is explicit: the retained fit-content measure of a column that
 // holds a virtual list lags the list's own height, so the footer ended outside
-// the panel. Search row, rule, list (rows plus its inset), rule, footer.
+// the panel. Search row, rule, list (rows plus its inset), footer (its own rule on top).
 panel_height :: proc(app: ^App) -> f32 {
 	body: f32 = 96
 	if command_count(app) > 0 { body = f32(app.palette.match_count)*ROW_HEIGHT + 12 }
-	return 48 + 1 + body + 1 + 36
+	return 48 + 1 + body + FOOTER_HEIGHT
 }
 
 // visible_matches fills app.matches: for each group with at least one matching
@@ -259,7 +262,7 @@ search_row :: proc(app: ^App, ctx: ^ui.UI) {
 	if ui.row(ctx, key=alicorn.key_string("palette-search-row"), height=48, padding=14, gap=10, align=.Center) {
 		_ = ui.icon(ctx, .Search, key=alicorn.key_string("palette-search-icon"), size=16, color_role=.Muted_Text)
 		scope := alicorn.Style_Environment_Scope{}
-		if false && app.search_theme_id != 0 {
+		if app.search_theme_id != 0 {
 			scope = alicorn.style_environment_push(ctx, alicorn.Style_Environment{theme=app.search_theme_id})
 		}
 		_, _ = palette.input(ctx, state,
@@ -301,7 +304,6 @@ result_list :: proc(app: ^App, ctx: ^ui.UI) {
 				palette.close_palette(state, ctx.runtime, true)
 			}
 		}
-		alicorn.container_end(ctx)
 	}
 }
 
@@ -330,6 +332,20 @@ command_row :: proc(app: ^App, ctx: ^ui.UI, row: palette.Result_Row, command: Co
 		label="palette-example-row",
 	)
 	if surface == 0 { return }
+	// Pointer hover: a quiet wash over the row, shown only while the Button
+	// owner is hovered. It is declared first so the icon and label paint over it,
+	// and a disabled row gets none because it does not respond.
+	if !row.disabled {
+		hover := alicorn.surface_begin(ctx, alicorn.surface_core_color_role(.Subtle_Surface), key=ui.key_u64(30),
+			style=ui.layout_style(height=ROW_HEIGHT-2),
+			shape=alicorn.Surface_Shape{kind=.Rounded_Rectangle, corner_radius=6},
+			fill=HOVER_WASH, label="palette-example-row-hover")
+		if hover != 0 {
+			alicorn.surface_end(ctx)
+			_ = alicorn.position_child(ctx, hover, alicorn.positioned(0, 0, width_mode=.Fill_Available))
+			_ = alicorn.visual_part_attach(ctx, hover, row.owner, alicorn.visual_part_core(.Overlay), .Owner_Hovered)
+		}
+	}
 	_ = ui.box(ctx, key=ui.key_u64(20), width=1, height=1, fill=alicorn.Color{})
 	icon_role := alicorn.Style_Color_Role.Muted_Text
 	text_role := alicorn.Style_Color_Role.Text
@@ -372,29 +388,58 @@ command_count :: proc(app: ^App) -> int {
 	return count
 }
 
+FOOTER_HEIGHT :: 37
+FOOTER_INSET  :: 16
+
 // The footer is positioned against the panel's bottom edge (the panel has an
-// explicit height) so it does not depend on the list's measured height.
+// explicit height) so it does not depend on the list's measured height. Its
+// own children are positioned too, from the footer's edges, so the count sits
+// on the left inset and the key hints on the right one whatever the text
+// measures: a one-pixel rule across the top, then the count, then the hints.
 footer :: proc(app: ^App, ctx: ^ui.UI) {
 	node := alicorn.container_begin(ctx, .Container, label="palette-footer",
 		key=alicorn.key_string("palette-footer"),
-		style=ui.layout_style(.Row, width=PANEL_WIDTH, height=36, padding=12, gap=10, align=.Center))
+		style=ui.layout_style(.Column, width=PANEL_WIDTH, height=FOOTER_HEIGHT, padding=0))
 	if node == 0 { return }
-	_ = alicorn.position_child(ctx, node, alicorn.positioned(-15, panel_height(app), vertical=.Bottom))
-	_ = ui.text(ctx, plural(command_count(app), "command"), key=ui.key_u64(1), size=12,
-		color=alicorn.style_color(ctx, .Muted_Text), style=ui.layout_style(.Row, width=84))
-	if ui.row(ctx, key=ui.key_u64(9), grow=1, height=1) {}
-	hint(ctx, "Navigate", "Up/Down", 2)
-	hint(ctx, "Run", "Enter", 3)
-	hint(ctx, "Close", "Esc", 4)
+	if ui.panel(ctx, key=alicorn.key_string("palette-footer-rule"), width=PANEL_WIDTH, height=1,
+		fill=alicorn.style_color(ctx, .Border)) {}
+	middle := f32(FOOTER_HEIGHT+1) * 0.5
+	_ = ui.positioned_text(ctx, plural(command_count(app), "command"), FOOTER_INSET, middle,
+		key=ui.key_u64(1), size=12, color=alicorn.style_color(ctx, .Muted_Text), vertical=.Middle)
+	hints := [3][2]string{{"Up/Down", "Navigate"}, {"Enter", "Run"}, {"Esc", "Close"}}
+	right: f32 = PANEL_WIDTH - FOOTER_INSET
+	for index := len(hints)-1; index >= 0; index -= 1 {
+		width := hint_width(hints[index][0], hints[index][1])
+		right -= width
+		hint(ctx, hints[index][1], hints[index][0], u64(2+index), right, middle)
+		right -= 14
+	}
 	alicorn.container_end(ctx)
 }
 
-hint :: proc(ctx: ^ui.UI, action, key_label: string, key: u64) {
-	width := keycap_width(key_label) + 6 + f32(len(action))*6.0
-	if ui.row(ctx, key=ui.key_u64(key), width=width, height=24, gap=6, align=.Center) {
-		keycap(ctx, key_label, 1)
-		_ = ui.text(ctx, action, key=ui.key_u64(2), size=12, color=alicorn.style_color(ctx, .Muted_Text))
+HINT_GAP :: 6
+
+action_width :: proc(action: string) -> f32 { return f32(len(action))*6.2 }
+
+hint_width :: proc(key_label, action: string) -> f32 {
+	return keycap_width(key_label) + HINT_GAP + action_width(action)
+}
+
+// One key hint: a keycap and its action, placed with its left edge at x and
+// its vertical middle at middle. The action is positioned text in a fixed box
+// because flow text sits high against a keycap.
+hint :: proc(ctx: ^ui.UI, action, key_label: string, key: u64, x, middle: f32) {
+	width := hint_width(key_label, action)
+	node := alicorn.container_begin(ctx, .Container, label="palette-hint", key=ui.key_u64(key),
+		style=ui.layout_style(.Row, width=width, height=24, padding=0, gap=HINT_GAP, align=.Center))
+	if node == 0 { return }
+	_ = alicorn.position_child(ctx, node, alicorn.positioned(x, middle-12))
+	keycap(ctx, key_label, 1)
+	if ui.row(ctx, key=ui.key_u64(2), width=action_width(action), height=24, padding=0) {
+		_ = ui.positioned_text(ctx, action, 0, 12.5, key=ui.key_u64(1), size=12,
+			color=alicorn.style_color(ctx, .Muted_Text), vertical=.Middle)
 	}
+	alicorn.container_end(ctx)
 }
 
 on_key :: proc(app: ^App, rt: ^alicorn.Runtime, key: alicorn.Application_Key) -> bool {
@@ -423,3 +468,8 @@ run :: proc() {
 
 // The window behind the palette.
 BACKDROP :: 0x141A20
+
+// The hover wash: a light, slightly blue veil over the panel colour. It is
+// lighter than the selection fill so keyboard selection and pointer hover stay
+// distinguishable when they land on different rows.
+HOVER_WASH :: alicorn.Color{0.62, 0.72, 0.92, 0.10}
