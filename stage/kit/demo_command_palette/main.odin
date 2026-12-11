@@ -14,6 +14,10 @@ App :: struct {
 	items:   [2]palette.Item,
 }
 
+// Package-level, not a local of main: in the browser ui.run returns before the
+// application runs, so the state must outlive main (it is harmless on native).
+app: App
+
 render :: proc(app: ^App, ctx: ^ui.UI) {
 	_ = ui.text(ctx, "AliKit · Command Palette", size=24)
 }
@@ -35,8 +39,11 @@ on_key :: proc(app: ^App, rt: ^ui.Runtime, key: ui.Application_Key) -> bool {
 	return false
 }
 
-// Package-level: the browser host returns from ui.run before the app stops.
-app: App
+// The host calls on_stop once for a session that started, on native and in the
+// browser. Release here; do not `defer` after ui.run, which the browser runs first.
+stop :: proc(app: ^App) {
+	palette.destroy(&app.palette_state)
+}
 
 run :: proc() {
 	app = App{items=SAMPLE_ITEMS}
@@ -45,6 +52,7 @@ run :: proc() {
 		title="AliKit Command Palette",
 		width=760,
 		height=520,
+		on_stop=stop,
 		on_key=on_key,
 		render_overlays=render_overlays,
 	)

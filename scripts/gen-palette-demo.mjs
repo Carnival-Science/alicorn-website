@@ -4,10 +4,10 @@
  * so the preview and the code a reader copies are one program.
  *
  * The snippet in src/content/docs/components/command-palette.mdx (synced from
- * AliKit) is the source. Three mechanical changes make it run in the browser:
- * a package clause, `main` renamed `run`, and the app moved to package-level
- * storage with its `defer destroy` dropped (ui.run returns before the browser
- * app stops, so a local would be freed under it).
+ * AliKit) is the source. It already follows the portable ui.run lifetime
+ * contract (package-level app, init before ui.run, destroy in on_stop), so two
+ * mechanical changes are all that make it run in the browser: a package clause,
+ * and `main` renamed `run`.
  *
  *   node scripts/gen-palette-demo.mjs          write stage/kit/demo_command_palette/main.odin
  *   node scripts/gen-palette-demo.mjs --check  fail if it is out of date
@@ -25,8 +25,6 @@ const match = /```odin\n(import ui[\s\S]*?)```/.exec(mdx);
 if (!match) { console.error('copyable implementation not found'); process.exit(1); }
 let code = match[1];
 const steps = [
-  [/\tdefer palette\.destroy\(&app\.[A-Za-z_][A-Za-z0-9_]*\)\n/, ''],
-  [/\tapp := App\{/, '\tapp = App{'],
   [/^main :: proc\(\)/m, 'run :: proc()'],
 ];
 for (const [from, to] of steps) {
@@ -34,7 +32,6 @@ for (const [from, to] of steps) {
   code = code.replace(from, to);
 }
 code = code.replace('App :: struct {', '// Generated from the page\'s copyable implementation by scripts/gen-palette-demo.mjs.\nApp :: struct {');
-code = code.replace(/\nrun :: proc\(\)/, '\n// Package-level: the browser host returns from ui.run before the app stops.\napp: App\n\nrun :: proc()');
 const output = `package demo_command_palette\n\n${code}`;
 
 if (process.argv.includes('--check')) {
