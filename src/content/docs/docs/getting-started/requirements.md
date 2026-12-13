@@ -3,7 +3,7 @@ title: System requirements
 description: Native toolchain prerequisites for building Alicorn applications.
 ---
 
-Alicorn applications are Odin programs. Install the native toolchain for your operating system, then obtain the reduced source package in [Your first native app](/docs/getting-started/first-app/).
+Alicorn applications are Odin programs. Install the native toolchain for your operating system, then follow [Your first native app](/docs/getting-started/first-app/).
 
 ## Odin
 
@@ -25,6 +25,6 @@ The first build downloads the pinned Odin AccessKit binding and the AccessKit C 
 
 ## Verify the setup
 
-Follow [Your first native app](/docs/getting-started/first-app/) to build an external Hello application from the reduced source package. The helper resolves Alicorn from the extracted package, so the application does not need a neighboring Alicorn checkout.
+Follow [Your first native app](/docs/getting-started/first-app/) to build and test an external application. The build scripts resolve Alicorn from their own location and report a missing compiler, an incomplete Odin installation or a missing SDL3.
 
 To develop Alicorn itself or run its complete maintainer checks, use the separate [contributor guide](https://github.com/Carnival-Science/Alicorn/blob/master/docs/development.md).

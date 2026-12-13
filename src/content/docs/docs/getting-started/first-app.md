@@ -1,34 +1,24 @@
 ---
 title: Your first native app
-description: Obtain the reduced Alicorn source package, build an external Odin application, and open a native window.
+description: Vendor Alicorn, build an external Odin application, and open a native window.
 ---
 
-Build an application against Alicorn's **reduced consumer source package**. You do not need a full Alicorn development checkout.
+Your application keeps its own directory and vendors Alicorn at `vendor/alicorn`. Install the [system requirements](/docs/getting-started/requirements/) first, then run every command below from your application directory.
 
 ## Obtain Alicorn
 
-Open the [Consumer source distribution workflow](https://github.com/Carnival-Science/Alicorn/actions/workflows/consumer-distribution.yml?query=branch%3Amaster) and download the `alicorn-consumer-source-<revision>.tar.gz` artifact and its `.sha256` sidecar from the latest successful run on `master`. Workflow artifacts are temporary (currently retained for 30 days). A published release with consumer assets is available from the [Alicorn releases page](https://github.com/Carnival-Science/Alicorn/releases); v0.2.4 predates this archive workflow and has no consumer asset.
-
-Verify the archive before extracting it:
+Clone it and note the revision you are building against:
 
 ~~~sh
-shasum -a 256 -c alicorn-consumer-source-<revision>.tar.gz.sha256
+git clone https://github.com/Carnival-Science/Alicorn.git vendor/alicorn
+git -C vendor/alicorn rev-parse HEAD
 ~~~
 
-On Linux, use `sha256sum -c`. On Windows PowerShell, compare `(Get-FileHash -Algorithm SHA256 <archive>).Hash` with the digest in the sidecar.
-
-Extract the archive. It creates an `alicorn/` directory:
-
-~~~sh
-mkdir alicorn-source
-tar -xzf alicorn-consumer-source-<revision>.tar.gz -C alicorn-source
-~~~
-
-The archive manifest records the exact source revision and hashes of its contents. Read the [consumer guide](https://github.com/Carnival-Science/Alicorn/blob/master/docs/consumer.md) for dependency, optional-package, offline-build, and packaging details.
+A reduced source archive without the maintainer tree is also available. No release carries it yet: v0.2.4 predates it. See [Getting Started](https://github.com/Carnival-Science/Alicorn/blob/master/docs/getting-started.md#2-obtain-the-source) for downloading, verifying and extracting it to the same path.
 
 ## Create an application
 
-Keep your application in its own directory. This small example uses ordinary Odin state and Alicorn's `ui.run` host:
+Save this as `main.odin`. State is ordinary Odin data, and the render procedure describes the interface:
 
 ~~~odin
 package main
@@ -41,8 +31,8 @@ App :: struct { count: int }
 render :: proc(app: ^App, ctx: ^ui.UI) {
     if ui.column(ctx, padding=24, gap=12) {
         ui.text(ctx, "Hello, Alicorn", size=24)
-        if ui.button(ctx, fmt.tprintf("Count: %d", app.count),
-            key=ui.key_string("hello.increment")) {
+        // One control at a stable call site needs no explicit key.
+        if ui.button(ctx, fmt.tprintf("Count: %d", app.count)) {
             app.count += 1
         }
     }
@@ -50,40 +40,62 @@ render :: proc(app: ^App, ctx: ^ui.UI) {
 
 main :: proc() {
     app := App{}
-    ui.run(&app, render, title="Hello, Alicorn", width=720, height=480)
+    ui.run(&app, render, title="Hello", width=720, height=480)
 }
 ~~~
 
-The stable Button key preserves its identity when the displayed count changes.
+One control at a stable call site needs no key, even though its label changes. Repeated helpers and rows that reorder do; see [stable identity](https://github.com/Carnival-Science/Alicorn/blob/master/docs/guide.md#give-repeated-data-stable-identity).
 
 ## Build and run
 
-Set `ALICORN` to the extracted source directory and build from any working directory:
-
 ~~~sh
-ALICORN=/path/to/alicorn-source/alicorn
-mkdir -p my-app
-# Save the Odin example above as my-app/main.odin.
-sh "$ALICORN/tools/build_consumer.sh" --app "$PWD/my-app"
-./my-app/build/my-app
+./vendor/alicorn/tools/run.sh main.odin
+./vendor/alicorn/tools/build.sh main.odin --release
 ~~~
-
-The helper writes the executable to `my-app/build/my-app`. On Windows PowerShell:
 
 ~~~powershell
-$Alicorn = 'C:\src\alicorn-source\alicorn'
-New-Item -ItemType Directory -Force my-app | Out-Null
-# Save the Odin example above as my-app/main.odin.
-& (Join-Path $Alicorn 'tools\build_consumer.ps1') -App (Resolve-Path my-app)
-.\my-app\build\my-app.exe
+./vendor/alicorn/tools/run.ps1 ./main.odin
+./vendor/alicorn/tools/build.ps1 ./main.odin -Release
 ~~~
 
-Install the native prerequisites first; see [system requirements](/docs/getting-started/requirements/). The first build downloads and verifies the pinned AccessKit dependency. Keeping the dependency cache makes subsequent builds work offline.
+The executable goes under `build/`. The first build downloads and verifies the pinned AccessKit dependency; later builds use the local cache and work offline.
+
+## Test what the user can read
+
+Save this as `main_test.odin` and run `./vendor/alicorn/tools/test.sh .`:
+
+~~~odin
+package main
+
+import "core:testing"
+import testui "alicorn:testui"
+
+@(test)
+test_count_is_readable_in_a_small_window :: proc(t: ^testing.T) {
+    app := App{}
+    h, status := testui.open(&app, render, width=430, height=540)
+    defer testui.close(&h)
+    if !testing.expect_value(t, status, testui.Status.Ok) { return }
+
+    button := testui.find(&h, {role=.Button, match_role=true})
+    defer testui.destroy_find_result(&button)
+    testing.expect_value(t, testui.click(&h, &button.element), testui.Status.Ok)
+
+    // Query again after input, then check the glyphs, not only the name.
+    counted := testui.find(&h, {name="Count: 1", match_name=true})
+    defer testui.destroy_find_result(&counted)
+    visible := testui.expect_visible_text(&h, &counted.element, "Count: 1")
+    testing.expect(t, visible.ok, testui.visible_text_diagnostic(visible))
+}
+~~~
+
+A published string can still be clipped or scrolled out of view. Use `expect_visible_text` for anything the user must be able to read, at your smallest window and largest text.
 
 ## Where to go next
 
+- [Grow the application](https://github.com/Carnival-Science/Alicorn/blob/master/docs/getting-started.md#5-grow-the-application): which complete example answers each next need
+- [Recording Review](https://github.com/Carnival-Science/Alicorn/tree/master/examples/20_responsive_overlays): compact layout, a menu and a confirmation dialog
+- [Portable Lifetime](https://github.com/Carnival-Science/Alicorn/tree/master/examples/21_portable_lifetime): async results and the browser
 - [Consumer guide and packaging](https://github.com/Carnival-Science/Alicorn/blob/master/docs/consumer.md)
-- [Copyable components and authoring contract](https://github.com/Carnival-Science/Alicorn/blob/master/docs/consumer-component-authoring.md)
-- [Consumer recipes](https://github.com/Carnival-Science/Alicorn/blob/master/docs/consumer-recipes.md)
 - [Layout by constraints](/docs/guides/layout/)
 - [Contribute to Alicorn](https://github.com/Carnival-Science/Alicorn/blob/master/docs/development.md)
