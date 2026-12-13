@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/samanshaiza004/alicorn-kit",
-  "revision": "e5f323b51dcb3d50c8da53f4802e40bb57ef45d5",
+  "revision": "9ad5d9596e76535907273130c067e78ee4b7f883",
   "sourceRoot": "website",
   "note": "AliKit remains the authoring home for component documentation. This pin is the revision published in the Alicorn website component catalog. Change it, run `npm run sync:catalog` at the repository root, review the diff, and commit."
 }
